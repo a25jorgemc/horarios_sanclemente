@@ -1,0 +1,2 @@
+ALTER TABLE plans ADD COLUMN pause_positions TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE plans ADD COLUMN pause2_positions TEXT NOT NULL DEFAULT '{}';

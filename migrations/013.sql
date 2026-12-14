@@ -1,0 +1,1 @@
+ALTER TABLE plans ADD COLUMN extra_recesses TEXT NOT NULL DEFAULT '[]';

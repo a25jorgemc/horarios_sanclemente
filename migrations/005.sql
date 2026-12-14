@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN repeating INTEGER NOT NULL DEFAULT 0 CHECK(repeating IN (0,1));

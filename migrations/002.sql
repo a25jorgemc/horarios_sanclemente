@@ -1,0 +1,2 @@
+ALTER TABLE cycles ADD COLUMN abbr TEXT NOT NULL DEFAULT '';
+UPDATE cycles SET abbr=code;

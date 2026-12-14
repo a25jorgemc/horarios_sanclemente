@@ -1,0 +1,5 @@
+.env
+__pycache__
+*.sqlite*
+.git
+tests/__pycache__
