@@ -1201,4 +1201,6 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .catalog-cycles .tablebox th[data-col="actions"]{min-width:438px;}
 .catalog-cycles .tablebox td[data-col="actions"] .actions{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;}
 .catalog-cycles .tablebox td[data-col="actions"] .actions>.btn{min-height:36px;padding:7px 9px;white-space:nowrap;}
-@media(max-width:480px){.catalog .module-record .module-teacher-row{padding:10px;}.catalog .cards .cycle-card>.actions>.btn{min-height:44px;padding:0 4px;gap:5px;font-size:13px;line-height:18px;}.room-select-options .room-choice .option-status{font-size:10px;}}
+@media(max-width:991.98px){.catalog .cards .cycle-card>.actions>.btn{min-height:44px;}}
+@media(min-width:992px) and (max-width:1250px),(max-width:360px){.catalog .cards .cycle-card>.actions>.btn{font-size:12px;padding-inline:3px;gap:4px;}}
+@media(max-width:480px){.catalog .module-record .module-teacher-row{padding:10px;}.room-select-options .room-choice .option-status{font-size:10px;}}
