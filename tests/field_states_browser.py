@@ -173,7 +173,7 @@ def run():
         page.locator('[data-action=table]:visible').click()
         row=page.locator('tr').filter(has_text='D3IFC000300')
         row.locator('[data-action=linked]').first.click()
-        page.locator('#associated-popup').get_by_role('button',name='+ Añadir módulo').click()
+        page.locator('#associated-popup').get_by_role('button',name='＋ Añadir módulo').click()
         assert not dialog.get_by_label('Descripción').input_value()
         dialog.locator('.association-details summary').click()
         unchecked=dialog.locator('input[name=modules]:not(:checked)').first

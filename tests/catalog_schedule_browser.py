@@ -82,7 +82,7 @@ def run():
         menu.locator('button:enabled').first.click();dialog.locator('#f-day').select_option('4')
         dialog.locator('#f-slot').click();assert menu.is_visible();assert menu.locator('.option-status').count()==6;assert menu.locator('button:disabled').count()>0
         menu.locator('button:enabled').last.click()
-        dialog.locator('#f-room').click();assert menu.is_visible();assert menu.locator('.option-status.ok').count()>0;menu.get_by_role('button',name='+ Añadir aula',exact=True).click();dialog.locator('#new-room-name').fill('Aula 3.1');
+        dialog.locator('#f-room').click();assert menu.is_visible();assert menu.locator('.option-status.ok').count()>0;menu.get_by_role('button',name='＋ Añadir aula',exact=True).click();dialog.locator('#new-room-name').fill('Aula 3.1');
         if os.getenv('V10_SCREENSHOTS'):page.screenshot(path='/tmp/horarios-v10-room.png')
         dialog.locator('[data-action=addRoom]').click();dialog.locator('.room-create-panel').wait_for(state='hidden');assert dialog.locator('#f-room option:checked').inner_text()=='Aula 3.1'
         assert dialog.get_by_role('button',name='Guardar sesión').is_enabled()

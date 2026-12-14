@@ -1,5 +1,8 @@
-// Real pending work only; never simulate progress or artificially delay a response.
+// Pending work shows its loading state. MIN_VISIBLE keeps it on screen long enough to be seen even
+// when the server answers instantly (local/demo). Set it to 0 to show loading only for real waits.
 const SHORT_WAIT=200,LONG_WAIT=1800,pending=new Set();
+export const MIN_VISIBLE=800;
+export const holdVisible=started=>new Promise(r=>setTimeout(r,Math.max(0,MIN_VISIBLE-(performance.now()-started))));
 let notice=null;
 const spinner='<span class="preventive-spinner" aria-hidden="true"></span>';
 const titles={state:'Consultando datos…',checkReset:'Comprobando el enlace…',login:'Iniciando sesión…',logout:'Cerrando sesión…',recover:'Enviando instrucciones…',first:'Actualizando contraseña…',reset:'Actualizando contraseña…',suggest:'Consultando horarios…',publish:'Publicando horario…',pdf:'Preparando el PDF…',preferences:'Actualizando módulos…',settings:'Actualizando el horario…',moveLessons:'Moviendo sesiones…',resetStudent:'Enviando credenciales…'};
@@ -41,6 +44,14 @@ export function beginButtonLoading(button,label=busyLabel(button?.textContent||'
  const old={html:button.innerHTML,disabled:button.disabled,minWidth:button.style.minWidth,aria:button.getAttribute('aria-busy')};
  button.dataset.requestBusy='true';button.disabled=true;button.setAttribute('aria-busy','true');
  const width=button.getBoundingClientRect().width;
- const timer=setTimeout(()=>{if(!button.isConnected)return;if(width)button.style.minWidth=width+'px';button.classList.add('preventive-button');button.innerHTML=spinner+'<span></span>';button.lastElementChild.textContent=label;},SHORT_WAIT);
- return ()=>{clearTimeout(timer);button.innerHTML=old.html;button.style.minWidth=old.minWidth;button.classList.remove('preventive-button');delete button.dataset.requestBusy;button.disabled=old.disabled;if(old.aria===null)button.removeAttribute('aria-busy');else button.setAttribute('aria-busy',old.aria);};
+ const show=()=>{if(!button.isConnected||!button.dataset.requestBusy||button.classList.contains('preventive-button'))return;if(width)button.style.minWidth=width+'px';button.classList.add('preventive-button');button.innerHTML=spinner+'<span></span>';button.lastElementChild.textContent=label;};const timer=setTimeout(show,SHORT_WAIT);button._showLoading=show;
+ return ()=>{clearTimeout(timer);delete button._showLoading;button.innerHTML=old.html;button.style.minWidth=old.minWidth;button.classList.remove('preventive-button');delete button.dataset.requestBusy;button.disabled=old.disabled;if(old.aria===null)button.removeAttribute('aria-busy');else button.setAttribute('aria-busy',old.aria);};
+}
+// The button that started an API request shows its spinner at once; if none was marked, the focused one is used.
+export function loadingTrigger(){
+ document.querySelectorAll('[data-request-busy]').forEach(b=>b._showLoading?.());
+ const el=document.activeElement?.closest?.('button,[role=button]');
+ if(!el||el.dataset.requestBusy)return ()=>{};
+ if(el.matches('.help-trigger,[data-action=close],.btn-close'))return ()=>{};
+ const finish=beginButtonLoading(el);el._showLoading?.();return finish;
 }

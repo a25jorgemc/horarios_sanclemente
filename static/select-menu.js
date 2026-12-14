@@ -45,7 +45,7 @@ function open(control){
  }
  if(roomMenu){
   const actions=document.createElement('div');actions.className='room-menu-actions';const heading=document.createElement('div');heading.className='room-menu-heading';heading.textContent='Gestión de aulas';actions.append(heading);box.append(actions);
-  const add=document.createElement('button');add.type='button';add.className='room-option-add';add.textContent='+ Añadir aula';add.onclick=()=>{dismiss();const b=document.createElement('button');b.dataset.action='newRoom';document.body.append(b);b.click();b.remove()};actions.append(add);const manage=document.createElement('button');manage.type='button';manage.className='room-option-add';manage.textContent='Gestionar aulas';manage.onclick=()=>{dismiss();const b=document.createElement('button');b.dataset.action='manageRooms';document.body.append(b);b.click();b.remove()};actions.append(manage)
+  const add=document.createElement('button');add.type='button';add.className='room-option-add';add.textContent='＋ Añadir aula';add.onclick=()=>{dismiss();const b=document.createElement('button');b.dataset.action='newRoom';document.body.append(b);b.click();b.remove()};actions.append(add);const manage=document.createElement('button');manage.type='button';manage.className='room-option-add';manage.textContent='Gestionar aulas';manage.onclick=()=>{dismiss();const b=document.createElement('button');b.dataset.action='manageRooms';document.body.append(b);b.click();b.remove()};actions.append(manage)
  }
  const host=control.closest('dialog')||document.body
  box.setAttribute('popover','manual')

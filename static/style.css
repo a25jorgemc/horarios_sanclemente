@@ -1210,3 +1210,8 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .association-empty{display:grid;gap:8px;justify-items:start;padding:14px 16px}
 .association-empty strong{display:flex;align-items:center;gap:8px;font-size:14px;color:#002b4a}
 .association-empty p{margin:0;font-size:13px;color:#5b7283}
+/* Ayuda siempre elevada (como exponente) junto al texto, igual que en las cabeceras de tabla del diseño. */
+:is(h1,h2,h3,h4,b,strong,legend)>.help-trigger{vertical-align:top;align-items:flex-start;justify-content:flex-start;padding:1px 0 0}
+.bar h1 .help-trigger,.enrollment-list h2 .help-trigger,.student-area :is(h1,h2) .help-trigger,.msg>.help-trigger{vertical-align:top;align-items:flex-start;justify-content:flex-start;padding:1px 0 0}
+.student-cta>.help-trigger,.student-module-actions>.help-trigger,.student-selection-toolbar>.help-trigger{align-self:flex-start;align-items:flex-start;justify-content:flex-start;padding:1px 0 0}
+.student-selection-toolbar>.help-trigger{margin:8px 0 0 -12px}

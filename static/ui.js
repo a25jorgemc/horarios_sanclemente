@@ -1,4 +1,4 @@
-import {beginLoading,beginButtonLoading} from './loading.js'
+import {beginLoading,beginButtonLoading,holdVisible,loadingTrigger} from './loading.js'
 import {helpLabel} from './help.js'
 export const $=(s,el=document)=>el.querySelector(s)
 export const $$=(s,el=document)=>[...el.querySelectorAll(s)]
@@ -98,14 +98,15 @@ const errorBanners={
 }
 export function error(msg){const area=$('#dialog[open] .feedback')||$('.feedback');if(area){const banner=errorBanners[msg];area.innerHTML='<div class="msg error" role="alert"><div>'+(banner?'<strong>'+h(banner[0])+'</strong><small>'+h(banner[1])+'</small>':'<span>'+h(msg)+'</span>')+'</div><span class="error-icon" aria-hidden="true">'+stateIcon(true)+'</span></div>';area.classList.remove('cleared');}else {const d=$('#dialog');modal('No se pudo completar la operación','<div class="msg error" role="alert">'+h(msg)+'</div><div class="actions">'+button('Entendido','close','btn-primary')+'</div>');}}
 export async function api(action,payload){
- const finish=beginLoading(action,{initial:!ctx.state.stage&&action==='state'});
+ const started=performance.now(),finish=beginLoading(action,{initial:!ctx.state.stage&&action==='state'}),finishButton=payload===undefined?()=>{}:loadingTrigger();
  try{
  const r=await fetch('/api/'+action,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':ctx.state.csrf},body:JSON.stringify(payload)})
  const j=await r.json();if(j.csrf)ctx.state=j
  if(r.status===419){if($('#dialog').open)$('#dialog').close();ctx.state=await (await fetch('/api/state')).json();window.dispatchEvent(new Event('session-changed'));throw Error(j.error)}
  if(!r.ok)throw Error(j.error||'No se pudo completar la operación.')
+ await holdVisible(started)
  return j
- }finally{finish()}
+ }catch(err){await holdVisible(started);throw err}finally{finishButton();finish()}
 }
 export const formData=f=>Object.fromEntries(new FormData(f))
 export function close(){if($('#dialog').open)$('#dialog').close();$('#dialog').classList.remove('result-dialog','confirm-dialog','student-result','compact-result','teacher-form-dialog','recess-dialog');ctx.modal=null}
