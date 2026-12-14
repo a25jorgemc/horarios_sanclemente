@@ -23,12 +23,24 @@ docker compose up --build -d --wait
 
 Estas credenciales son solo para demostración. `DEMO_DATA=0` en `.env` crea una instalación sin datos de ejemplo.
 
-**Si la alumna no puede entrar:**
-- La contraseña `AlumnoPrueba2026` solo vale para el primer acceso, porque la app obliga a cambiarla. Después, usa la nueva.
-- Los usuarios de prueba se crean solo con una base de datos vacía, con el correo de `.env`. Una base anterior conserva sus usuarios y contraseñas.
-- Para dejar las dos cuentas de prueba como en el README, sin tocar el resto de datos: `docker compose exec app python -m reset_demo_access`. Con la app parada, primero `docker compose up -d`. También quita los bloqueos por intentos fallidos.
-- También puedes entrar como administrador y usar **Alumnos → Editar → Restablecer contraseña**. Las credenciales nuevas llegan a Mailpit (<http://localhost:8025>).
-- Para empezar de cero, ejecuta `docker compose down -v` y vuelve a iniciar. Esto borra todos los datos.
+La alumna debe cambiar la contraseña la primera vez que entra. A partir de ahí, `AlumnoPrueba2026` deja de valer y se usa la nueva.
+
+## Si no puedes entrar con los usuarios de prueba
+
+Los usuarios de prueba solo se crean la primera vez que arranca la base de datos. Si en ese equipo ya se había iniciado la aplicación, la base anterior conserva sus usuarios. Puede que la alumna ya cambiase su contraseña o que la cuenta esté bloqueada por intentos fallidos.
+
+Para dejar el administrador y la alumna con las credenciales de la tabla, sin borrar ningún otro dato, ejecuta desde la carpeta del proyecto (igual en Windows y en Linux):
+
+```bash
+docker compose up -d --build
+docker compose exec app python -m reset_demo_access
+```
+
+Debe mostrar `Acceso restablecido` para las dos cuentas. Entra de nuevo con los datos de la tabla.
+
+Otras situaciones:
+- **`env file ... .env not found`**: ocurre al ejecutar `docker compose up` sin haber usado antes `iniciar.sh` o `iniciar.cmd`. Ejecuta el script de inicio, o crea el archivo con `cp .env.example .env` (Linux) o `copy .env.example .env` (Windows).
+- **Empezar de cero:** `docker compose down -v` y vuelve a iniciar. Esto borra todos los datos.
 
 ## Uso
 
