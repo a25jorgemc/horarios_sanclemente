@@ -26,7 +26,8 @@ Estas credenciales son solo para demostración. `DEMO_DATA=0` en `.env` crea una
 **Si la alumna no puede entrar:**
 - La contraseña `AlumnoPrueba2026` solo vale para el primer acceso, porque la app obliga a cambiarla. Después, usa la nueva.
 - Los usuarios de prueba se crean solo con una base de datos vacía, con el correo de `.env`. Una base anterior conserva sus usuarios y contraseñas.
-- Para recuperar el acceso, entra como administrador y usa **Alumnos → Editar → Restablecer contraseña**. Las credenciales nuevas llegan a Mailpit (<http://localhost:8025>).
+- Para dejar las dos cuentas de prueba como en el README, sin tocar el resto de datos: `docker compose exec app python -m reset_demo_access`. Con la app parada, primero `docker compose up -d`. También quita los bloqueos por intentos fallidos.
+- También puedes entrar como administrador y usar **Alumnos → Editar → Restablecer contraseña**. Las credenciales nuevas llegan a Mailpit (<http://localhost:8025>).
 - Para empezar de cero, ejecuta `docker compose down -v` y vuelve a iniciar. Esto borra todos los datos.
 
 ## Uso
