@@ -36,7 +36,7 @@ En una base de demostración antigua sin editar, ejecuta `docker compose exec ap
 
 ### Edición del horario
 
-- Pulsa una sesión para editarla o eliminarla. Arrastra una sesión o un bloque de sesiones consecutivas del mismo módulo/docente para moverlo. La franja que sujetas conserva su posición relativa dentro del bloque; si no cabe, atraviesa un recreo o existe un conflicto de grupo, aula o profesor, no se mueve ninguna sesión. Una coincidencia de alumnado también detiene el arrastre; puede revisarse desde la edición normal. Escape cancela el arrastre.
+- Pulsa una sesión para editarla o eliminarla. Arrastra una sesión o un bloque de sesiones consecutivas del mismo módulo/docente para moverlo. La franja que sujetas conserva su posición relativa dentro del bloque; si no cabe, atraviesa un recreo o existe un conflicto de grupo, aula o profesor, no se mueve ninguna sesión. Durante el arrastre y al rechazar un movimiento, los conflictos de aula o profesor identifican el ciclo, curso, grupo y turno que ocupan esa franja. Una coincidencia de alumnado también detiene el arrastre; puede revisarse desde la edición normal. Escape cancela el arrastre.
 - Puedes configurar tantos recreos como posiciones libres permita el horario, de 5 a 60 minutos. Personaliza duración y posición por día, edita o elimina desde el menú de cada recreo, o mueve todos los días activos mediante el tirador lateral.
 - Se validan las horas reales, incluidas las variaciones de los recreos. Modificar sesiones o configuración crea cambios pendientes: el alumnado conserva la última versión publicada hasta que publiques la nueva versión completa.
 - La ayuda contextual muestra una explicación breve al pasar el ratón y una ampliación al pulsar, también disponible en móvil.

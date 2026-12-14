@@ -1154,3 +1154,48 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 /* v39: explicit teacher replacement and destructive-operation acknowledgement */
 .module-teacher-assignment{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%;vertical-align:middle}.module-teacher-action.btn{padding:0!important;min-height:0;border:0;background:transparent;color:#007bc4;font-size:12px;line-height:1.45;text-align:left;white-space:normal}.module-teacher-action.btn:hover{text-decoration:underline;color:#005b91}.teacher-linked-actions{display:flex;align-items:center;gap:6px;flex:none}.teacher-linked-actions .soft{font-size:11px;padding:5px 7px;white-space:nowrap;min-height:30px}.teacher-removal-warning{margin-top:14px;padding:12px 14px;border:1px solid #e8c993;background:#fff8eb;color:#80520c;border-radius:9px;font-size:13px}.teacher-removal-warning p{margin:0 0 9px}.teacher-removal-warning label{display:flex;align-items:flex-start;gap:8px}.teacher-removal-warning[hidden]{display:none}.teacher-transfer-note{margin-top:14px}.module-card-copy .module-teacher-assignment{display:inline-flex;vertical-align:top}.module-card-copy .module-teacher-assignment>span{display:inline}.teacher-linked-actions .danger{flex:none!important}
 @media(max-width:480px){.teacher-linked-actions{flex-direction:column;align-items:flex-end}.teacher-linked-actions .soft{white-space:normal;text-align:center;max-width:100px}}
+
+/* v41 — timetable interaction feedback and consistent catalogue geometry. */
+.timetable-panel .week .slotadd{padding:8px;display:grid;place-items:center;}
+.timetable-panel .week .slotadd .free-slot-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;pointer-events:none;}
+.timetable-panel .week .slotadd .free-slot-time{right:8px;bottom:5px;pointer-events:none;}
+.lesson-drag-hint{border-color:#e4bfbf;color:#a52b36;box-shadow:0 4px 16px #002b4a20;}
+.room-select-options{gap:8px;padding:10px;}
+.room-menu-heading{font-size:11px;font-weight:600;letter-spacing:.025em;color:#526b7c;padding:3px 4px;line-height:1.35;}
+.room-choice-list{display:flex;flex-direction:column;gap:6px;flex:none;}
+.room-select-options .room-choice{min-height:44px;border:1px solid #e1edf3;border-radius:8px;background:#f8fbfd;padding:8px 10px;align-items:center;gap:8px;}
+.room-select-options .room-choice .option-text{line-height:1.35;}
+.room-select-options .room-choice .option-status{max-width:62%;white-space:normal;text-align:center;line-height:1.3;padding:5px 8px;align-self:center;}
+.room-select-options .room-choice:disabled{background:#f5f8fa!important;}
+.room-menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #d7e4ed;padding-top:8px;flex:none;}
+.room-menu-actions .room-menu-heading{grid-column:1/-1;}
+.room-select-options .room-menu-actions .room-option-add{border:1px solid #d7e4ed;background:#e7f4fa;color:#007bc4;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;min-height:42px;padding:8px;margin:0;}
+.room-select-options .room-menu-actions .room-option-add:hover{border-color:#007bc4;background:#dceff9;}
+.catalog .module-record .module-card-copy{gap:8px;padding:0;}
+.catalog .module-record .module-teacher-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:14px 0 0;border:1px solid #d7e4ed;border-radius:9px;background:#f5f9fc;}
+.module-teacher-details{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.module-teacher-details small{color:#526b7c;font-size:12px;margin:0;line-height:1.3;}
+.module-teacher-details strong{color:#002b4a;font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.4;}
+.catalog .module-record .module-teacher-row .module-teacher-action.btn{padding:8px 10px!important;min-height:36px;border:1px solid #d7e4ed;border-radius:8px;background:#e7f4fa;line-height:1.3;text-align:center;flex:none;max-width:48%;}
+.catalog .module-record .module-teacher-row .module-teacher-action.btn:hover{border-color:#007bc4;text-decoration:none;background:#dceff9;}
+.catalog .module-record .cycle-modules{margin-top:16px;padding:14px 0;min-height:0;}
+.catalog .cards .module-record>.actions{margin-top:auto;padding-top:16px;}
+.catalog .cards .cycle-card{display:flex;flex-direction:column;gap:0;}
+.catalog .cycle-card-copy{padding:0 0 16px;}
+.catalog .cycle-card .cycle-modules{padding:14px 0;margin-top:auto;margin-bottom:0;border-bottom:1px solid var(--line);}
+.catalog .cards .cycle-card>.actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:center;justify-content:stretch;margin:0;padding:14px 0 0;border:0;}
+.catalog .cards .cycle-card>.actions>.btn{grid-column:span 2;width:100%;min-width:0;min-height:38px;justify-content:center;padding:8px 5px;gap:5px;font-size:12px;}
+.catalog .cards .cycle-card>.actions>.btn:nth-child(-n+2){grid-column:span 3;}
+.catalog .cards .cycle-card>.actions>.danger{background:#fff0f1;color:#b91c2f;border:1px solid #f1d5d9;}
+.catalog-cycles .tablebox{overflow-x:auto;}
+.catalog-cycles .tablebox .table{min-width:1240px;width:100%;table-layout:fixed;}
+.catalog-cycles .tablebox th[data-col="name"]{width:24%;}
+.catalog-cycles .tablebox th[data-col="description"]{width:16%;}
+.catalog-cycles .tablebox th[data-col="linked"]{width:14%;}
+.catalog-cycles .tablebox th[data-col="duration_years"]{width:7%;}
+.catalog-cycles .tablebox th[data-col="actions"]{width:466px;}
+.catalog-cycles .tablebox td{overflow-wrap:anywhere;}
+.catalog-cycles .tablebox th[data-col="actions"]{min-width:438px;}
+.catalog-cycles .tablebox td[data-col="actions"] .actions{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:8px;}
+.catalog-cycles .tablebox td[data-col="actions"] .actions>.btn{min-height:36px;padding:7px 9px;white-space:nowrap;}
+@media(max-width:480px){.catalog .module-record .module-teacher-row{padding:10px;}.catalog .cards .cycle-card>.actions>.btn{font-size:11px;padding:7px 4px;gap:4px;}.room-select-options .room-choice .option-status{font-size:10px;}}

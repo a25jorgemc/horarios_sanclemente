@@ -78,7 +78,15 @@ def shared_plan(d,cohort,*,write=False):
         check(len(plans)<=1,'Existen dos horarios anteriores para este grupo y turno. Deben revisarse antes de editar el horario compartido; no se ha eliminado ningún dato.')
     return (plans[0]['cohort'],plans[0]) if plans else (ids[0],None)
 
-def conflicts(d,p,m,day,room,slots,ignore=(),*,warn_students=True,teacher=None):
+def conflict_group_label(d,cohort):
+    g=d.one('''SELECT c.year,c.name,cy.abbr,cy.code,cg.name AS group_name,ct.name AS turn_name
+        FROM cohorts c JOIN cycles cy ON cy.id=c.cycle
+        LEFT JOIN cycle_groups cg ON cg.id=c.group_id LEFT JOIN cycle_turns ct ON ct.id=c.turn_id WHERE c.id=?''',(cohort,))
+    if not g: return 'otro grupo'
+    suffix='Grupo '+g['group_name']+' · '+g['turn_name'] if g['group_name'] and g['turn_name'] else g['name']
+    return f"{g['abbr'] or g['code']} · {g['year']}º · {suffix}"
+
+def conflicts(d,p,m,day,room,slots,ignore=(),*,warn_students=True,teacher=None,detail=False):
     if teacher is None: teacher=d.one('SELECT teacher FROM modules WHERE id=?',(m,))['teacher']
     warnings=set()
     groups=timetable_groups(d)
@@ -89,7 +97,10 @@ def conflicts(d,p,m,day,room,slots,ignore=(),*,warn_students=True,teacher=None):
         if not any(start<b and a<end for start,end in (interval(p,k,day) for k in slots)): continue
         other_group=groups.get(other['cohort'],(other['cohort'],))
         for clash,msg in [(own==other_group,'El grupo tiene otra sesión.'),(room==other['room'],'El aula está ocupada.'),(teacher is not None and teacher==other['teacher'],'El profesor está ocupado.')]:
-            if clash: return msg,[]
+            if clash:
+                if detail and msg=='El aula está ocupada.': msg='El aula está ocupada por '+conflict_group_label(d,other['cohort'])+'.'
+                elif detail and msg=='El profesor está ocupado.': msg='El profesor está ocupado en '+conflict_group_label(d,other['cohort'])+'.'
+                return msg,[]
         if not warn_students: continue
         marks=lambda ids:','.join('?' for _ in ids)
         shared=d.one(f'''SELECT x.student FROM enrollments x JOIN enrollments y ON x.student=y.student
@@ -244,7 +255,7 @@ def plan_action(d,action,v):
         if day==first['day'] and slot==first['slot']: return {'moved':False}
         if any(interval(p,i,day)[1]!=interval(p,i+1,day)[0] for i in range(slot,slot+len(lessons)-1)): return rejected('El bloque no puede atravesar un recreo.')
         for i,l in enumerate(lessons):
-            err,w=conflicts(d,p,l['module'],day,l['room'],[slot+i],ids,teacher=l['teacher'])
+            err,w=conflicts(d,p,l['module'],day,l['room'],[slot+i],ids,teacher=l['teacher'],detail=True)
             if err: return rejected(err)
             if w: return rejected('Coincidencia de alumnado. Usa Editar sesión para revisar el aviso.')
         # The unique plan/day/slot constraint also holds for overlapping self-moves.

@@ -395,7 +395,7 @@ function sessionDrag(e,handle,render){
  // Choose the actual underlying slot, not the top of the merged card.
  let grab=sourceAnchors.findIndex(a=>{const r=a.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<r.bottom});
  if(grab<0)grab=Math.max(0,Math.min(block.length-1,Math.floor(offset.y/rect.height*block.length)));
- let active=false,ghost=null,frame=0,last=origin,target=null,done=false;
+ let active=false,ghost=null,dragHint=null,frame=0,last=origin,target=null,done=false;
  function canPlace(day,slot){
   if(slot<0||slot+block.length>p.slots)return 'No hay espacio para todo el bloque.';
   for(let i=0;i<block.length-1;i++)if(start(p,slot+i+1,day)!==start(p,slot+i,day)+p.duration)return 'El bloque no puede atravesar un recreo.';
@@ -406,8 +406,8 @@ function sessionDrag(e,handle,render){
     const op=data().plans.find(q=>q.id===other.plan);if(!op)continue;
     const a=start(op,other.slot,day);if(!(begin<a+op.duration&&a<end))continue;
     if(other.plan===p.id||scheduleGroup(op.cohort)?.canonical===p.cohort)return 'La franja está ocupada.';
-    if(other.room===l.room)return 'El aula está ocupada.';
-    if((other.teacher||get('modules',other.module).teacher)===(l.teacher||get('modules',l.module).teacher))return 'El profesor está ocupado.';
+    if(other.room===l.room)return 'El aula está ocupada por '+scheduleGroupName(op.cohort)+'.';
+    if((other.teacher||get('modules',other.module).teacher)===(l.teacher||get('modules',l.module).teacher))return 'El profesor está ocupado en '+scheduleGroupName(op.cohort)+'.';
    }
   }return '';
  }
@@ -417,11 +417,14 @@ function sessionDrag(e,handle,render){
   const a=anchors.find(a=>{const r=a.getBoundingClientRect();return last.x>=r.left&&last.x<r.right&&last.y>=r.top&&last.y<r.bottom});
   if(a){const day=Number(a.dataset.day),slot=Number(a.dataset.slot)-grab,reason=canPlace(day,slot);target={day,slot,reason};if(!reason)anchors.filter(a=>Number(a.dataset.day)===day&&Number(a.dataset.slot)>=slot&&Number(a.dataset.slot)<slot+block.length).forEach(a=>a.classList.add('lesson-drop-target'));}
   ghost.classList.toggle('invalid',!target||!!target.reason);
+  const reason=target?.reason||'';
+  if(reason){if(!dragHint){dragHint=document.createElement('div');dragHint.className='lesson-move-notice lesson-drag-hint';dragHint.setAttribute('role','status');document.body.append(dragHint)}if(dragHint.textContent!==reason)dragHint.textContent=reason;dragHint.style.left=Math.max(8,Math.min(last.x+16,innerWidth-dragHint.offsetWidth-8))+'px';dragHint.style.top=Math.max(8,Math.min(last.y+22,innerHeight-dragHint.offsetHeight-8))+'px';}
+  else{dragHint?.remove();dragHint=null;}
  }
  function queue(){if(active&&!frame)frame=requestAnimationFrame(paint)}
  function update(ev){if(ev.pointerId!==e.pointerId)return;last={x:ev.clientX,y:ev.clientY};if(!active){if(Math.hypot(last.x-origin.x,last.y-origin.y)<5)return;begin()}queue()}
  function suppressClick(){function suppress(ev){if(ev.target===handle||handle.contains(ev.target)){ev.preventDefault();ev.stopImmediatePropagation()}}document.addEventListener('click',suppress,true);setTimeout(()=>document.removeEventListener('click',suppress,true),350)}
- function clear(){if(done)return;done=true;if(frame)cancelAnimationFrame(frame);handle.onpointermove=handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=null;window.removeEventListener('scroll',queue,true);window.removeEventListener('resize',cancel);window.removeEventListener('blur',cancel);document.removeEventListener('keydown',onKey,true);anchors.forEach(a=>a.classList.remove('lesson-drop-target'));ghost?.remove();handle.classList.remove('lesson-drag-origin');document.body.classList.remove('lesson-dragging');if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId)}
+ function clear(){if(done)return;done=true;if(frame)cancelAnimationFrame(frame);handle.onpointermove=handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=null;window.removeEventListener('scroll',queue,true);window.removeEventListener('resize',cancel);window.removeEventListener('blur',cancel);document.removeEventListener('keydown',onKey,true);anchors.forEach(a=>a.classList.remove('lesson-drop-target'));ghost?.remove();dragHint?.remove();handle.classList.remove('lesson-drag-origin');document.body.classList.remove('lesson-dragging');if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId)}
  function cancel(){if(active)suppressClick();clear()}
  function onKey(ev){if(ev.key==='Escape'){ev.preventDefault();cancel()}}
  handle.setPointerCapture(e.pointerId);handle.onpointermove=update;handle.onpointercancel=handle.onlostpointercapture=cancel;window.addEventListener('scroll',queue,{capture:true,passive:true});window.addEventListener('resize',cancel);window.addEventListener('blur',cancel);document.addEventListener('keydown',onKey,true);
