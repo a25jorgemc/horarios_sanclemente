@@ -1136,18 +1136,18 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .schedule-legend-item b{white-space:nowrap;}
 @media(max-width:991.98px){.catalog-teachers .cards .record .actions,.catalog-modules .cards .record .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}.catalog-teachers .cards .record .actions>.btn,.catalog-modules .cards .record .actions>.btn{padding:7px 4px;gap:4px;min-width:0;min-height:38px;}.catalog-cycles .cards .record .actions{display:flex;flex-wrap:wrap;}.export-help .help-trigger{width:20px;}}
 
-/* v38: compact teacher table, without stretching the association column. */
-.catalog-teachers .tablebox .table{table-layout:fixed;min-width:1080px;}
+/* Teacher table: association chips fill their column; adjacent cell padding gives a 24px gap. */
+.catalog-teachers .tablebox .table{table-layout:fixed;width:100%;min-width:1080px;}
 .catalog-teachers .tablebox th,.catalog-teachers .tablebox td{padding:10px 12px;}
-.catalog-teachers .tablebox th[data-col="dni"]{width:12%;}
+.catalog-teachers .tablebox th[data-col="dni"]{width:13%;}
 .catalog-teachers .tablebox th[data-col="given_name"]{width:14%;}
-.catalog-teachers .tablebox th[data-col="first_surname"],.catalog-teachers .tablebox th[data-col="second_surname"]{width:15%;min-width:0;}
-.catalog-teachers .tablebox th[data-col="teaching"]{width:23%;min-width:0;}
-.catalog-teachers .tablebox th[data-col="actions"],.catalog-teachers .tablebox td[data-col="actions"]{width:21%;min-width:0;}
-.catalog-teachers .tablebox .teacher-linked{max-width:100%;}
-.catalog-teachers .tablebox .teacher-linked .linked-chip{width:auto;max-width:100%;}
+.catalog-teachers .tablebox th[data-col="first_surname"],.catalog-teachers .tablebox th[data-col="second_surname"]{width:15.5%;min-width:0;}
+.catalog-teachers .tablebox th[data-col="teaching"]{width:auto;min-width:0;}
+.catalog-teachers .tablebox th[data-col="actions"],.catalog-teachers .tablebox td[data-col="actions"]{width:232px;min-width:232px;}
+.catalog-teachers .tablebox .teacher-linked{width:100%;max-width:none;}
+.catalog-teachers .tablebox .teacher-linked .linked-chip{width:100%;max-width:100%;text-align:left;}
 .catalog-teachers .tablebox td{overflow-wrap:anywhere;}
-.catalog-teachers .tablebox .actions{gap:4px;}
+.catalog-teachers .tablebox td[data-col="actions"] .actions{justify-content:flex-start;gap:6px;}
 .catalog-teachers .tablebox .actions .btn{font-size:12px;min-width:0;min-height:32px;padding:5px 6px;gap:4px;white-space:nowrap;}
 .catalog-teachers .tablebox .actions .btn svg,.catalog-teachers .tablebox .actions .btn img{width:14px;height:14px;flex:none;}
 
