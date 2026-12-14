@@ -61,7 +61,7 @@ def main():
         page.evaluate('()=>{window.finishA=loaders.beginLoading("suggest");window.finishB=loaders.beginLoading("state")}')
         expect(page.locator('.preventive-notice')).to_be_visible();page.evaluate('()=>finishA()');expect(page.locator('.preventive-notice')).to_be_visible();page.evaluate('()=>finishB()');expect(page.locator('.preventive-notice')).to_have_count(0)
         page.set_viewport_size({'width':390,'height':844});page.emulate_media(reduced_motion='reduce')
-        page.evaluate('()=>{window.finishMobile=loaders.beginLoading("suggest")}');n=page.locator('.preventive-notice');expect(n).to_be_visible();r=n.bounding_box();assert r['x']>=0 and r['x']+r['width']<=390 and r['y']+r['height']<=844;assert n.locator('.preventive-spinner').evaluate('e=>getComputedStyle(e).animationName')=='none';page.evaluate('()=>finishMobile()');expect(n).to_have_count(0)
+        page.evaluate('()=>{window.finishMobile=loaders.beginLoading("suggest")}');n=page.locator('.preventive-notice');expect(n).to_be_visible();r=n.bounding_box();assert r['x']>=0 and r['x']+r['width']<=390 and r['y']+r['height']<=844;assert n.locator('.preventive-spinner').evaluate('e=>getComputedStyle(e).animationName')=='preventive-rotate';page.evaluate('()=>finishMobile()');expect(n).to_have_count(0)
         assert not errors,errors
         browser.close();print('v32: initial skeleton, long wait, submit lock, failure recovery, quick success, concurrent requests, mobile and reduced motion OK')
 

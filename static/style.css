@@ -1057,7 +1057,8 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .btn.preventive-button,.btn.preventive-button:disabled{display:inline-flex;align-items:center;justify-content:center;gap:9px;opacity:.8;background:#007bc4;color:white;border-color:#007bc4;white-space:nowrap;cursor:progress;pointer-events:none}.btn-danger.preventive-button,.btn-danger.preventive-button:disabled{background:#c12838;border-color:#c12838}.preventive-button .preventive-spinner{width:18px;height:18px;background:conic-gradient(white 0deg 135deg,#ffffff55 135deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))}
 @keyframes preventive-rotate{to{transform:rotate(360deg)}}@keyframes preventive-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media(max-width:991.98px){.preventive-notice{right:12px;bottom:90px;width:min(390px,calc(100vw - 24px));padding:16px;gap:12px}.preventive-skeleton{padding:16px}.preventive-skeleton-head,.preventive-skeleton-row{gap:12px}.preventive-top{min-height:54px}.preventive-top img{width:123px}.preventive-top img:last-child{width:95px}}
-@media(prefers-reduced-motion:reduce){.preventive-spinner,.preventive-skeleton i{animation:none}}
+/* El círculo de carga gira siempre: indica actividad. Con movimiento reducido solo se quita el parpadeo del esqueleto y el giro es más lento. */
+@media(prefers-reduced-motion:reduce){.preventive-skeleton i{animation:none}.preventive-spinner{animation:preventive-rotate 1.6s linear infinite}}
 /* Loading is distinct from a form that is disabled because it is invalid. */
 .btn-primary.preventive-button:disabled{background:#007bc4!important;border-color:#007bc4!important;color:#fff!important;opacity:.8}
 

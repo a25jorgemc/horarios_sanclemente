@@ -23,6 +23,12 @@ docker compose up --build -d --wait
 
 Estas credenciales son solo para demostración. `DEMO_DATA=0` en `.env` crea una instalación sin datos de ejemplo.
 
+**Si la alumna no puede entrar:**
+- La contraseña `AlumnoPrueba2026` solo vale para el primer acceso, porque la app obliga a cambiarla. Después, usa la nueva.
+- Los usuarios de prueba se crean solo con una base de datos vacía, con el correo de `.env`. Una base anterior conserva sus usuarios y contraseñas.
+- Para recuperar el acceso, entra como administrador y usa **Alumnos → Editar → Restablecer contraseña**. Las credenciales nuevas llegan a Mailpit (<http://localhost:8025>).
+- Para empezar de cero, ejecuta `docker compose down -v` y vuelve a iniciar. Esto borra todos los datos.
+
 ## Uso
 
 1. **Ciclos:** crea el ciclo con su modalidad y su primer grupo y turno.
