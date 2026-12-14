@@ -1204,3 +1204,9 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 @media(max-width:991.98px){.catalog .cards .cycle-card>.actions>.btn{min-height:44px;}}
 @media(min-width:992px) and (max-width:1250px),(max-width:360px){.catalog .cards .cycle-card>.actions>.btn{font-size:12px;padding-inline:3px;gap:4px;}}
 @media(max-width:480px){.catalog .module-record .module-teacher-row{padding:10px;}.room-select-options .room-choice .option-status{font-size:10px;}}
+/* Paridad con Figma · Gestión de ciclos */
+#dialog.confirm-dialog form>p+p{margin-top:10px}
+#dialog.confirm-dialog form>p.confirm-warning{color:#c12838}
+.association-empty{display:grid;gap:8px;justify-items:start;padding:14px 16px}
+.association-empty strong{display:flex;align-items:center;gap:8px;font-size:14px;color:#002b4a}
+.association-empty p{margin:0;font-size:13px;color:#5b7283}
