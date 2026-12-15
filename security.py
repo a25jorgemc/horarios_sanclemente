@@ -82,6 +82,8 @@ def reset_link(d,user,activation=False,reason=None,temporary=None):
     url=os.environ['APP_URL'].rstrip('/')+'/'
     title='Credenciales restablecidas' if reason=='reset' else 'Activa tu cuenta' if activation else 'Restablece tu contraseña'
     body='La administración ha restablecido tus credenciales.' if reason=='reset' else 'Tu cuenta de Horarios San Clemente está lista.' if activation else 'Elige una contraseña nueva para acceder a tu cuenta.'
+    person=d.one('SELECT name,surname FROM users WHERE id=?',(user['id'],))
+    body=f'Hola, {person["name"]} {person["surname"]}:'.replace(' :',':')+'\n\n'+body
     if temporary is not None:
         body+=f'\n\nUsuario: {user["email"]}\nContraseña temporal: {temporary}\nSistema de Gestión de Horarios: {url}\n\nCambia la contraseña en el primer acceso. También puedes hacerlo mediante el enlace de un solo uso.'
     send(user['email'],title,body,url+'?reset='+raw)

@@ -28,7 +28,7 @@ const messages={
  'Turno':'Turno de asistencia, por ejemplo, mañana o tarde.',
  'Módulos matriculados':'Selecciona los módulos de la matrícula para el ciclo y curso correspondientes.',
  'Módulos pendientes de 1º':'Selecciona los módulos de primero que el alumno todavía debe superar.',
- 'Módulos pendientes':'Activa esta opción si el alumno ha repetido y tiene módulos pendientes de primero.',
+ 'Módulos pendientes':'Activa esta opción si el alumno tiene módulos pendientes de primero.',
  'Módulos que imparte':'Selecciona los módulos del profesor. Cada módulo admite un único docente; los asignados a otros profesores no están disponibles.',
  'Módulos asociados':'Módulos profesionales vinculados al ciclo formativo.',
  'Código':'Código identificativo oficial del ciclo o módulo. Puedes consultarlo en el anexo de la Xunta.',

@@ -4,9 +4,16 @@ export const filters={q:'',filter:'',facets:{},order:'name',desc:false,page:1,al
 // Preferences are independent for each catalogue and administrator, including after reload.
 const viewPreferences=new Map(),pagePreferences=new Map();
 const validPageSize=value=>Number.isSafeInteger(value)&&value>=1&&value<=9999;
-export function pageSize(k){let value=pagePreferences.get(viewKey(k)+'.size');try{const saved=Number(localStorage.getItem(viewKey(k)+'.size'));if(validPageSize(saved))value=saved}catch{}return validPageSize(value)?value:6}
-export function setPageSize(k,value){if(!validPageSize(value))return false;const key=viewKey(k)+'.size';pagePreferences.set(key,value);try{localStorage.setItem(key,String(value))}catch{}return true}
-function pageSizeControl(value){return '<label class="pager-size" for="page-size">Por página</label><div class="numeric-control pager-size-control"><input id="page-size" name="catalog-page-size" class="form-control" type="number" inputmode="numeric" min="1" max="9999" step="1" required aria-label="Registros por página" value="'+value+'"><span class="spinner"><button type="button" data-step="1" data-target="catalog-page-size" aria-label="Aumentar registros por página"'+(value>=9999?' disabled':'')+'><i aria-hidden="true"></i></button><button type="button" data-step="-1" data-target="catalog-page-size" aria-label="Reducir registros por página"'+(value<=1?' disabled':'')+'><i aria-hidden="true"></i></button></span></div>'}
+// Never larger than the catalogue itself; the stored preference is kept if it grows again.
+export const maxPageSize=k=>Math.max(1,data()[k]?.length||0);
+export function pageSize(k){let value=pagePreferences.get(viewKey(k)+'.size');try{const saved=Number(localStorage.getItem(viewKey(k)+'.size'));if(validPageSize(saved))value=saved}catch{}return Math.min(validPageSize(value)?value:6,maxPageSize(k))}
+function setPageSize(k,value){if(!validPageSize(value)||value>maxPageSize(k))return false;const key=viewKey(k)+'.size';pagePreferences.set(key,value);try{localStorage.setItem(key,String(value))}catch{}return true}
+function pageSizeControl(value,max){return '<label class="pager-size" for="page-size">Por página</label><div class="numeric-control pager-size-control"><input id="page-size" name="catalog-page-size" class="form-control" type="number" inputmode="numeric" min="1" max="'+max+'" step="1" required aria-label="Registros por página" aria-describedby="page-size-error" value="'+value+'"><span class="spinner"><button type="button" data-step="1" data-target="catalog-page-size" aria-label="Aumentar registros por página"'+(value>=max?' disabled':'')+'><i aria-hidden="true"></i></button><button type="button" data-step="-1" data-target="catalog-page-size" aria-label="Reducir registros por página"'+(value<=1?' disabled':'')+'><i aria-hidden="true"></i></button></span></div><span id="page-size-error" class="pager-size-error" role="alert" hidden></span>'}
+const validPageSizeInput=(el,k)=>/^\d+$/.test(el.value)&&Number(el.value)>=1&&Number(el.value)<=maxPageSize(k);
+export function pageSizeInput(el){
+ const valid=validPageSizeInput(el,ctx.page),max=maxPageSize(ctx.page),note=$('#page-size-error');
+ el.setAttribute('aria-invalid',String(!valid));note.hidden=valid;note.textContent=valid?'':max===1?'Solo puede ser 1':'Escribe un número del 1 al '+max;
+}
 function viewKey(k){return 'horarios.catalog.view.'+(ctx.state.user?.id??'local')+'.'+k}
 export function catalogMode(k){const key=viewKey(k);let mode=viewPreferences.get(key);try{mode=localStorage.getItem(key)||mode}catch{}return ['cards','table'].includes(mode)?mode:(typeof matchMedia!=='undefined'&&matchMedia('(max-width:991.98px)').matches?'cards':'table')}
 export function setCatalogMode(k,mode){if(!['cards','table'].includes(mode))return;const key=viewKey(k);viewPreferences.set(key,mode);try{localStorage.setItem(key,mode)}catch{}}
@@ -85,7 +92,7 @@ export function moduleList(group,existing=[],repeating=false,multi=false){
  if(home.year===2){
   const groups=data().cohorts.filter(g=>g.cycle===home.cycle&&g.year===1)
   const target=groups.find(g=>g.group_id===home.group_id&&g.turn_id===home.turn_id&&g.modality===home.modality)||groups.find(g=>g.name===home.name)
-  html+='<div class="repeat-settings"><label><input type="checkbox" class="form-check-input" name="repeating'+(multi?'-'+home.cycle:'')+'" '+(repeating?'checked':'')+'> '+(multi?'Ha repetido 1º de '+h(get('cycles',home.cycle).abbr)+' y tiene módulos pendientes':'Ha repetido curso y tiene módulos pendientes de primero')+'</label>'+help('Módulos pendientes')+'</div>'
+  html+='<div class="repeat-settings"><label><input type="checkbox" class="form-check-input" name="repeating'+(multi?'-'+home.cycle:'')+'" '+(repeating?'checked':'')+'> '+'<span>Tiene módulos pendientes</span></label>'+help('Módulos pendientes')+'</div>'
   if(repeating)pending=heading('Módulos pendientes de 1º',target)+choices(1,target)
  }
  return html+heading('Módulos matriculados',home)+choices(home.year,home)+pending
@@ -119,11 +126,10 @@ function updateStudentMemberships(el){
  countModules();$('#dialog').scrollTop=scroll;const next=[...form.elements].find(e=>e.name===focusName&&e.value===focusValue);next?.focus({preventScroll:true});
 }
 function countModules(){const node=$('#module-count');if(node)node.textContent=$$('#module-grid input[name^="enroll-"]:checked').length+' módulos seleccionados';for(const count of $$('.section-module-count'))count.textContent=$$('input:checked',count.closest('.module-section-heading').nextElementSibling).length+' módulos seleccionados'}
+// First, current and last page only; null is a gap where another page can be typed.
 export function pageNumbers(pages,current){
- if(pages<=4)return Array.from({length:pages},(_,i)=>i+1)
- const visible=new Set([1,pages,current]);
- if(current<=2)visible.add(2);else if(current>=pages-1)visible.add(pages-1);else{visible.add(current-1);visible.add(current+1)}
- const result=[];for(const n of [...visible].sort((a,b)=>a-b)){if(result.length&&n-result.at(-1)>1)result.push(null);result.push(n)}return result
+ const visible=[...new Set([1,current,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b)
+ return visible.flatMap((n,i)=>i&&n-visible[i-1]>1?[null,n]:[n])
 }
 export function resetList(){Object.assign(filters,{q:'',filter:'',facets:{},order:'name',desc:false,page:1,all:false})}
 function emptyCatalog(k,hasRecords,create){
@@ -164,6 +170,11 @@ export function matchesSearch(k,r,q){
  const text=searchFields(k,r).map(plain).join('\n');
  return terms.every(t=>text.includes(t)||(/^[\d.-]+[a-z]?$/.test(t)&&/\d/.test(t)&&text.includes(t.replace(/[.-]/g,''))));
 }
+// Shared by the card view and the table, which redraws it when it is sorted.
+export function pagerMarkup(k,n){
+ const perPage=pageSize(k),pages=Math.ceil(n/perPage)
+ return '<div class="pager"><div class="pager-summary"><small>'+(n?'Mostrando ':'')+(n?(filters.all?1:(filters.page-1)*perPage+1)+'–'+(filters.all?n:Math.min(filters.page*perPage,n))+' de '+n:k==='modules'?'0 módulos':'Sin registros')+'</small>'+pageSizeControl(perPage,maxPageSize(k))+'</div><div class="pager-actions">'+(!filters.all&&filters.page>1?button('Anterior','prev','pager-nav'):'')+(!filters.all&&pages>1?pageNumbers(pages,filters.page).map(i=>i===null?button('…','jumpPage','pager-ellipsis','data-max="'+pages+'" aria-label="Ir a una página (1–'+pages+')" title="Escribe el número de página"'):button(String(i),'page','pager-number '+(i===filters.page?'current':''),'data-number="'+i+'" '+(i===filters.page?'aria-current="page"':''))).join(''):'')+(!filters.all&&filters.page<pages?button('Siguiente','next','pager-nav'):'')+(pages>1?button((filters.all?'Ver por páginas':'Ver todos')+' <span class="pager-chevron '+(filters.all?'up':'')+'" aria-hidden="true"></span>','all','pager-all'):'')+'</div>'+(!n&&k==='modules'?'<small class="catalog-module-note">Sesiones semanales y profesorado de cada módulo</small>':'')+'</div>'
+}
 export function catalogPage(){
  const k=ctx.page,f=filters,d=data(),cols=heads[k];if(k==='teachers'&&f.order==='name')f.order='given_name'
  const opt=k==='cycles'?categories.map(c=>[c,c]):d.cycles.map(c=>[c.id,c.name])
@@ -185,12 +196,12 @@ export function catalogPage(){
  const empty=emptyCatalog(k,d[k].length>0,create)
  const showEmptyTable=!rows.length&&!cards&&k==='students'
  const body=!rows.length&&!showEmptyTable?empty:cards?'<div class="cards">'+rows.map(r=>k==='students'?studentCard(r):k==='cycles'?cycleCard(r):k==='teachers'?teacherCard(r):moduleCard(r)).join('')+'</div>':'<div class="tablebox"'+(tabular?' data-rows="'+n+'"':'')+'><table class="table"><thead><tr>'+cols.map(([key,title])=>'<th scope="col" data-col="'+key+'" aria-sort="'+(f.order===key?(f.desc?'descending':'ascending'):'none')+'"><span class="table-heading"><button type="button" class="table-sort" data-key="'+key+'" aria-label="Ordenar por '+title+'"><span>'+title+'</span></button>'+help(title,headerHelp(k,key,title),'tip')+'</span></th>').join('')+'<th scope="col" data-col="actions"><span class="table-heading actions-heading">Acciones</span></th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(([key])=>'<td data-col="'+key+'"'+(tabular?' data-order="'+ranks[key].get(r.id)+'"':'')+'>'+cell(r,key)+'</td>').join('')+'<td data-col="actions"><div class="actions">'+(k==='cycles'?cycleSchedule(r.id):'')+actionButtons(r.id)+'</div></td></tr>').join('')+(showEmptyTable?'<tr class="empty-table-row"><td colspan="'+(cols.length+1)+'">'+empty+'</td></tr>':'')+'</tbody></table></div>'
- return '<div class="catalog catalog-'+k+(!n?' catalog-is-empty':'')+(!d[k].length?' catalog-no-records':'')+'">'+heading+(['students','teachers'].includes(k)?'':metrics)+(['students','teachers'].includes(k)?'<div class="student-create-row desktoponly">'+create+'</div>':'')+'<section class="panel">'+tools+body+(tabular?'':'<div class="pager"><div class="pager-summary"><small>'+(n?'Mostrando ':'')+(n?(f.all?1:(f.page-1)*perPage+1)+'–'+(f.all?n:Math.min(f.page*perPage,n))+' de '+n:k==='modules'?'0 módulos':'Sin registros')+'</small>'+pageSizeControl(perPage)+'</div><div class="pager-actions">'+(!f.all&&f.page>1?button('Anterior','prev','pager-nav'):'')+(!f.all&&pages>1?pageNumbers(pages,f.page).map(i=>i===null?button('…','jumpPage','pager-ellipsis','data-max="'+pages+'" aria-label="Ir a una página (1–'+pages+')" title="Escribe el número de página"'):button(String(i),'page','pager-number '+(i===f.page?'current':''),'data-number="'+i+'" '+(i===f.page?'aria-current="page"':''))).join(''):'')+(!f.all&&f.page<pages?button('Siguiente','next','pager-nav'):'')+(pages>1?button((f.all?'Ver por páginas':'Ver todos')+' <span class="pager-chevron '+(f.all?'up':'')+'" aria-hidden="true"></span>','all','pager-all'):'')+'</div>'+(!n&&k==='modules'?'<small class="catalog-module-note">Sesiones semanales y profesorado de cada módulo</small>':'')+'</div>')+'</section>'+(k==='cycles'?'<div class="catalog-note">'+icon('modules')+'<span>Los módulos formativos se asociarán a cada ciclo. La información del ciclo también será visible para el alumnado.</span></div>':'')+'<div class="mobileonly catalog-mobile-create">'+create+'</div></div>'
+ return '<div class="catalog catalog-'+k+(!n?' catalog-is-empty':'')+(!d[k].length?' catalog-no-records':'')+'">'+heading+(['students','teachers'].includes(k)?'':metrics)+(['students','teachers'].includes(k)?'<div class="student-create-row desktoponly">'+create+'</div>':'')+'<section class="panel">'+tools+body+pagerMarkup(k,n)+'</section>'+(k==='cycles'?'<div class="catalog-note">'+icon('modules')+'<span>Los módulos formativos se asociarán a cada ciclo. La información del ciclo también será visible para el alumnado.</span></div>':'')+'<div class="mobileonly catalog-mobile-create">'+create+'</div></div>'
 }
 export function filterEvent(el,render){
  if(el.id==='page-size'){
   const previous=pageSize(ctx.page),value=Number(el.value);
-  if(!validPageSize(value)){el.value=String(previous);return true}
+  if(!validPageSizeInput(el,ctx.page)){el.value=String(previous);pageSizeInput(el);return true}
   if(value===previous&&!filters.all)return true;
   const focused=document.activeElement===el;
   setPageSize(ctx.page,value);filters.page=1;filters.all=false;render();

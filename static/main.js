@@ -1,7 +1,7 @@
 import {initialSkeleton,beginButtonLoading} from './loading.js'
 import "./select-menu.js"
 import {$,$$,h,button,input,ctx,modal,close,api,error,syncDialog,syncFields,names,formData,stateIcon} from './ui.js'
-import {catalogPage,catalogClick,filterEvent,resetList,colorEvent,homeChange,dismissLinked} from './catalog.js'
+import {catalogPage,catalogClick,filterEvent,pageSizeInput,resetList,colorEvent,homeChange,dismissLinked} from './catalog.js'
 import {mountTable} from './tables.js'
 import {plansPage,studentPage,planChange,plannerClick,dragStart,showGroup,dismissLessonMenu} from './planner.js'
 let screen='login',sending=false,recoveryDone=false,authResult='',accessTimer=null
@@ -84,6 +84,7 @@ document.addEventListener('input',e=>{
  const el=e.target
  if(el.dataset.serverError){el.setCustomValidity('');delete el.dataset.serverError;el.form?.querySelector('.feedback')?.classList.add('cleared')}
  if(el.id==='query'){filterEvent(el,render);return}
+ if(el.id==='page-size'){pageSizeInput(el);return}
  if(el.closest('#auth')){const f=$('#auth')
  if(el.matches('.form-control'))el.classList.add('touched')
  syncFields(f);f.querySelector('[type=submit]').disabled=sending||!f.checkValidity()}
@@ -123,7 +124,7 @@ document.addEventListener('submit',async e=>{
  }finally{sending=false;finish();if(b.isConnected){if(f.id==='auth')b.disabled=!f.checkValidity();else syncDialog()}}
 })
 document.addEventListener('pointerdown',e=>dragStart(e,render))
-document.addEventListener('keydown',e=>{if(e.target.id==='page-size'&&e.key==='Enter'){e.preventDefault();filterEvent(e.target,render)}})
+document.addEventListener('keydown',e=>{if(e.target.id==='page-size'&&['-','+','.',',','e','E'].includes(e.key))e.preventDefault();if(e.target.id==='page-size'&&e.key==='Enter'){e.preventDefault();filterEvent(e.target,render)}})
 document.addEventListener('keydown',e=>{if(e.target.matches('[data-move]')&&['Enter',' '].includes(e.key)){e.preventDefault();plannerClick('recessSelected',e.target,render)}})
 matchMedia('(max-width:991.98px)').addEventListener('change',()=>{if(ctx.state.stage==='ready')render()})
 // Renew only while the user is actively interacting, without replacing form DOM/state.

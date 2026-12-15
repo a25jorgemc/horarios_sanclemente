@@ -41,9 +41,10 @@ assert(!repeat.includes('<select') && !repeat.includes('<details'))
 const edit=moduleList(home(2),[{module:1,cohort:home(2)}],true)
 assert(/name="enroll-1"[^>]+checked/.test(edit))
 
-assert.deepEqual(pageNumbers(5,1),[1,2,null,5])
-assert.deepEqual(pageNumbers(12,6),[1,null,5,6,7,null,12])
-assert.deepEqual(pageNumbers(12,12),[1,null,11,12])
+assert.deepEqual(pageNumbers(5,1),[1,null,5])
+assert.deepEqual(pageNumbers(12,6),[1,null,6,null,12])
+assert.deepEqual(pageNumbers(12,12),[1,null,12])
+assert.deepEqual(pageNumbers(2,1),[1,2])
 assert.deepEqual(pageNumbers(1,1),[1])
 
 // v21 catalogue structure and responsive timing controls.

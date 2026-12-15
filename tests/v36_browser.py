@@ -31,14 +31,14 @@ def main():
         assert field.get_attribute('type')=='number';expect(field).to_have_value('6')
         def set_value(value):
             field.fill(str(value));field.press('Enter')
-        for n in (3,7,11,1):
+        for n in (3,7,total,1):
             set_value(n);expect(field).to_have_value(str(n));expect(rows).to_have_count(min(n,total))
         expect(page.get_by_role('button',name='Reducir registros por página')).to_be_disabled()
         page.get_by_role('button',name='Aumentar registros por página').click();expect(field).to_have_value('2');expect(rows).to_have_count(2)
         page.get_by_role('button',name='Reducir registros por página').click();expect(field).to_have_value('1')
         for n in ('','0','-4','1.5','10000'):
             set_value(n);expect(field).to_have_value('1');expect(rows).to_have_count(1)
-        set_value(7);nav('teachers');expect(field).to_have_value('6');nav('modules');expect(field).to_have_value('7');expect(rows).to_have_count(min(7,total))
+        set_value(7);nav('teachers');expect(field).to_have_value(str(min(6,len(data['teachers']))));nav('modules');expect(field).to_have_value('7');expect(rows).to_have_count(min(7,total))
         summary=page.locator('.pager-summary');assert summary.locator('small').count()==1 and summary.locator('#page-size').count()==1
         boxes=[summary.locator(x).bounding_box() for x in ('small','.pager-size','.pager-size-control')];assert max(b['y']+b['height']/2 for b in boxes)-min(b['y']+b['height']/2 for b in boxes)<1.5,boxes
         if os.getenv('SHOT_DIR'):page.screenshot(path=str(path/'pager.png'))

@@ -120,6 +120,7 @@ def initialize():
             seed_student_memberships(d)
             from academic import normalize_structure
             normalize_structure(d)
+            seed_demo_modalities(d)
             seed_teacher_dnis(d)
             from scheduling import reconcile_publication
             reconcile_publication(d)
@@ -167,6 +168,7 @@ def initialize():
         seed_student_memberships(d)
         from academic import normalize_structure
         normalize_structure(d)
+        seed_demo_modalities(d)
         seed_teacher_dnis(d)
         if os.getenv("DEMO_DATA","1").lower() not in ("0","false","no"):
             from demo_schedule import complete_demo_schedule
@@ -332,6 +334,35 @@ def normalize_seed_labels(d):
         d.run('UPDATE users SET email=? WHERE id=?',(email,u['id']))
     d.run('UPDATE teachers SET name=? WHERE name=? AND NOT EXISTS (SELECT id FROM teachers WHERE name=?)',('Lucía Martínez','Docente de demostración','Lucía Martínez'))
     d.run('INSERT INTO migrations VALUES (5004)')
+
+
+def seed_demo_modalities(d):
+    """Give the sample cycles different delivery modes once: both, distance only or on-site only."""
+    if os.getenv('DEMO_DATA','1').lower() in ('0','false','no') or d.one('SELECT version FROM migrations WHERE version=5006'):
+        return
+    from academic import ensure_cohorts
+    both,distance=('D3IFC000300','D3IFC000200'),('D3IFC000100','E3IFC005000')  # DAW, DAM / ASIR, CIB
+    for code in both+distance:
+        cycle=d.one('SELECT id FROM cycles WHERE code=?',(code,))
+        if not cycle:continue
+        cid=cycle['id']
+        # A cycle whose modes were already changed by an administrator is left as it is.
+        if [m['modality'] for m in d.rows('SELECT modality FROM cycle_modalities WHERE cycle=?',(cid,))]!=['Presencial']:continue
+        if code in distance:
+            # Same cohorts with another mode: enrolments and timetables are preserved.
+            d.run("UPDATE cycle_modalities SET modality='A distancia' WHERE cycle=?",(cid,))
+            d.run("UPDATE cohorts SET modality='A distancia',name=name || ' · A distancia' WHERE cycle=?",(cid,))
+            continue
+        d.run('INSERT INTO cycle_modalities VALUES (?,?)',(cid,'A distancia'))
+        ensure_cohorts(d,cid)
+        # Some generated students (never Lucía) study at distance; both modes share the timetable.
+        for u in d.rows("SELECT u.id,u.cohort FROM users u JOIN cohorts g ON g.id=u.cohort WHERE g.cycle=? AND u.role='student' AND u.dni LIKE ? ORDER BY u.id",(cid,'8100%'))[::3]:
+            target=d.one("SELECT o.id FROM cohorts g JOIN cohorts o ON o.cycle=g.cycle AND o.year=g.year AND o.group_id=g.group_id AND o.turn_id=g.turn_id WHERE g.id=? AND o.modality='A distancia'",(u['cohort'],))
+            if not target:continue
+            d.run('UPDATE users SET cohort=? WHERE id=?',(target['id'],u['id']))
+            for table in ('student_cohorts','enrollments'):
+                d.run(f'UPDATE {table} SET cohort=? WHERE student=? AND cohort=?',(target['id'],u['id'],u['cohort']))
+    d.run('INSERT INTO migrations VALUES (5006)')
 
 
 def seed_teacher_dnis(d):
