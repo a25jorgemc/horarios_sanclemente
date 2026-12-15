@@ -1037,7 +1037,6 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .lesson-drag-ghost small{font-size:12px;color:#526b7c}.lesson-drag-ghost.invalid{opacity:.65;box-shadow:none;border-color:#94a3b8}
 .custom-week .custom-slot-anchor.lesson-drop-target{z-index:8;outline:2px solid #007bc4;outline-offset:-2px;border-radius:8px;background:#007bc410;pointer-events:none}
 .lesson-move-notice{position:fixed;z-index:10001;max-width:min(310px,calc(100vw - 16px));pointer-events:none;background:#fff;border:1px solid #d7e4ed;border-radius:9px;box-shadow:0 4px 16px #002b4a20;padding:9px 13px;color:#526b7c;font-size:13px}
-.student-notify{display:flex;align-items:center;gap:10px;padding:14px 0;color:#002b4a;font-size:14px}.student-notify .form-check-input{flex:none;margin:0}.student-notify span{display:inline-flex;align-items:center;gap:5px}
 .custom-week .custom-slot-anchor.lesson-drop-target{visibility:visible}
 .context-toggle{width:320px;max-width:calc(100vw - 16px)}
 
@@ -1077,10 +1076,6 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .catalog .tablebox .table-heading .table-sort{max-width:100%;white-space:nowrap;gap:0;}
 .catalog .tablebox .table-heading .help-trigger{position:static;transform:none;width:18px;height:24px;display:flex;align-items:flex-start;justify-content:flex-start;padding:1px 0 0 1px!important;margin:0;}
 .catalog .tablebox .table-heading .help-glyph{width:11px;height:11px;}
-.catalog .tablebox .sort-indicator{display:inline-flex;align-items:center;justify-content:center;min-height:24px;width:14px;padding:0;border:0;background:transparent;color:inherit;flex:none;}
-.catalog .tablebox .sort-indicator .sort-arrows{display:block;flex:none;stroke:#007bc4;color:#007bc4;}
-.catalog .tablebox .sort-indicator .sort-arrows.up .sort-down,.catalog .tablebox .sort-indicator .sort-arrows.down .sort-up{stroke:#9fb3c2;}
-.catalog .tablebox .sort-indicator .sort-arrows.up .sort-up,.catalog .tablebox .sort-indicator .sort-arrows.down .sort-down{stroke:#007bc4;stroke-width:1.8;}
 /* Soft success action uses the requested #2bc187 hue, with darker text for contrast. */
 .catalog .actions .view-record.btn{--bs-btn-bg:#e2f8ef;--bs-btn-color:#167552;--bs-btn-hover-bg:#caefdf;--bs-btn-hover-color:#116344;--bs-btn-active-bg:#b2e8d1;--bs-btn-active-color:#116344;border:1px solid transparent;background:#e2f8ef;color:#167552;font-size:.82rem;min-height:32px;padding:5px 10px;gap:6px;}
 .catalog .actions .view-record.btn:hover{background:#caefdf;border-color:transparent;color:#116344;}
@@ -1108,8 +1103,7 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .help-trigger .help-glyph{width:11px;height:11px;opacity:1;visibility:visible;color:#658397;}
 .help-trigger,.help-trigger:hover,.help-trigger[aria-expanded=true]{color:#658397;}
 .help-label{gap:4px;}
-.help-label>.help-trigger,.student-notify span>.help-trigger{align-items:flex-start;justify-content:flex-start;padding:1px 0 0;}
-.student-notify span{gap:4px;}
+.help-label>.help-trigger{align-items:flex-start;justify-content:flex-start;padding:1px 0 0;}
 .context-tip{align-items:center;padding:13px 15px;}
 .context-tip .context-info{margin-top:0;align-self:center;}
 /* The page-size spinner uses the same numeric control as the recess duration. */
@@ -1216,3 +1210,44 @@ body.lesson-dragging,body.lesson-dragging *{cursor:grabbing!important;user-selec
 .bar h1 .help-trigger,.enrollment-list h2 .help-trigger,.student-area :is(h1,h2) .help-trigger,.msg>.help-trigger{vertical-align:top;align-items:flex-start;justify-content:flex-start;padding:1px 0 0}
 .student-cta>.help-trigger,.student-module-actions>.help-trigger,.student-selection-toolbar>.help-trigger{align-self:flex-start;align-items:flex-start;justify-content:flex-start;padding:1px 0 0}
 .student-selection-toolbar>.help-trigger{margin:8px 0 0 -12px}
+
+/* v42 — DataTables, teacher replacement form, pending modules and timetable errors. */
+#dialog .transfer-form{display:grid;gap:18px}
+#dialog .transfer-form>*{margin:0}
+#dialog .transfer-form .form-intro{font-size:14px;line-height:1.45;padding-bottom:16px;border-bottom:1px solid #e5edf3}
+#dialog .transfer-form .profile-label,#dialog .transfer-form .field label{font-size:14px;font-weight:600;line-height:1.35;color:#182b38}
+#dialog .transfer-form .profile-value,#dialog .transfer-form .form-select{min-height:51px;padding:12px 16px;border-radius:11px;font-family:inherit;font-size:14px;font-weight:400;line-height:1.5;color:#182b38}
+#dialog .transfer-form .field.is-empty .form-select{color:#8a9ca9}
+#dialog .transfer-form .field.validated-field{margin:0}
+#dialog .transfer-form .field-message[hidden]{display:none!important}
+#dialog .teacher-transfer-note{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;font-size:13px;line-height:1.55}
+#dialog .teacher-transfer-note .context-info{margin-top:3px;color:#007bc4}
+
+.pending-modules{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:14px 18px;border:1px solid #f0d6ac;border-radius:12px;background:#fff8eb;color:#80520c;font-size:13px;line-height:1.5}
+.enrollment-list+.pending-modules{margin:16px 0 0}
+.pending-modules>svg{flex:none;color:#b46b17}.pending-modules>div{flex:1;min-width:0}.pending-modules strong{display:block;font-size:14px}.pending-modules>.btn{flex:none;min-height:40px}
+@media(max-width:600px){.pending-modules{flex-wrap:wrap;align-items:flex-start}.pending-modules>div{flex-basis:calc(100% - 40px)}.pending-modules>.btn{width:100%}}
+
+.catalog .tablebox:has(.dt-container){overflow:visible}
+.catalog .dt-container .dt-layout-table{overflow-x:auto;max-width:100%;margin:0;border:1px solid #d7e4ed;border-radius:10px}
+.catalog .dt-container .dt-layout-table>*{padding:0}
+.catalog .dt-container table.dataTable{margin:0!important;border-collapse:collapse!important;--bs-table-bg:#fff;background:#fff}
+.catalog .dt-container table.dataTable>tbody>tr>*{box-shadow:none!important;background:#fff}
+.catalog .dt-container table.dataTable>tbody>tr:nth-child(even)>*{background:#f7fafc}
+.catalog .dt-container table.dataTable>tbody>tr:hover>*{background:#eaf5fb}
+.catalog .dt-container table.dataTable>tbody>tr:last-child>td{border-bottom:0}
+.catalog .dt-container table.dataTable>thead>tr>th{padding:14px 12px;border-bottom:1px solid #c9dbe7}
+.catalog .dt-container .dt-column-header{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.catalog .dt-container th[data-col="actions"] .dt-column-header{justify-content:center}
+.catalog .dt-container .dt-column-title{flex:0 1 auto}
+.catalog .dt-container >.row:last-child{align-items:center;gap:12px;margin:0;padding-top:16px}
+.catalog .dt-container .dt-layout-start{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;padding:0}.catalog .dt-container .dt-layout-end{padding:0}
+.catalog .dt-container :is(.dt-info,.dt-length label){padding:0;margin:0;color:#5b7283;font-size:13px;font-weight:500;white-space:nowrap}
+.catalog .dt-container .dt-length label{display:inline-flex;align-items:center;gap:8px}
+.catalog .dt-container .dt-length .form-select{width:88px;min-height:36px;margin:0;padding:5px 28px 5px 12px;border-radius:8px;font-size:13px}
+.catalog .dt-container .pagination{margin:0;gap:4px;flex-wrap:wrap;--bs-pagination-color:#5b7283;--bs-pagination-hover-color:#005b91;--bs-pagination-hover-bg:#eaf5fb;--bs-pagination-border-color:#d7e4ed;--bs-pagination-active-bg:#007bc4;--bs-pagination-active-border-color:#007bc4;--bs-pagination-disabled-color:#9fb3c2;--bs-pagination-disabled-bg:#fff}
+.catalog .dt-container .page-link{min-width:36px;height:36px;display:grid;place-items:center;padding:0 11px;margin:0;border-radius:8px!important;font-size:13px;font-weight:600}
+@media(max-width:991.98px){.catalog .dt-container >.row:last-child{flex-direction:column;align-items:flex-start}}
+#query::placeholder{font-size:14px}
+.catalog .dt-container .dt-length{display:inline-flex;align-items:center;gap:8px}
+.catalog .dt-container .dt-column-order{--dt-order-arrow_color:#5b7283;--dt-order-arrow_color-current:#007bc4;--dt-order-arrow_opacity:.35;--dt-order-arrow_opacity-current:1;cursor:pointer}

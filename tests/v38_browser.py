@@ -18,7 +18,7 @@ def main():
             page.locator('nav [data-page='+k+']').click()
             page.locator('[data-action=add]:visible').first.click();d=page.locator('#dialog');name=d.locator('[name=name]')
             for value in ('123 <b>x</b>','Ana3','---','-Ana'):
-                name.fill(value);name.press('Tab');assert not name.evaluate('e=>e.checkValidity()'),value;expect(d).to_contain_text('Introduce un nombre válido.')
+                name.fill(value);name.press('Tab');assert not name.evaluate('e=>e.checkValidity()'),value;expect(d).to_contain_text('El nombre solo admite letras')
             for value in ('Ana María','Xoán-Luís',"María O’Neil"):
                 name.fill(value);name.press('Tab');assert name.evaluate('e=>e.checkValidity()'),value
             d.locator('header>button[data-action=close]').click()

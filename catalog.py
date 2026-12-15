@@ -9,11 +9,15 @@ from teaching import assignments
 
 CATEGORIES=['Grado básico','Grado medio','Grado superior','Curso de especialización']
 
+FIELDS={'name':'el nombre','teacher_name':'el nombre del profesor','first_surname':'el primer apellido','surname':'los apellidos','dni':'el DNI','email':'el correo electrónico','code':'el código','category':'la categoría','initial_group':'el nombre del grupo','initial_turn':'el nombre del turno'}
+
 def field(v,key,maxlen=120):
     value=v.get(key,'')
-    check(isinstance(value,str),'Campo no válido.')
+    label=FIELDS.get(key,'el dato solicitado')
+    check(isinstance(value,str),'Introduce '+label+'.')
     value=value.strip()
-    check(0<len(value)<=maxlen,'Revisa el campo '+key+'.')
+    check(value,'Introduce '+label+'.')
+    check(len(value)<=maxlen,f'{label[0].upper()+label[1:]} admite hasta {maxlen} caracteres.')
     return value
 
 def person_name(value):
@@ -39,7 +43,7 @@ def catalog(d):
         memberships=d.rows('SELECT * FROM student_cohorts'), enrollments=d.rows('SELECT student,module,cohort FROM enrollments'), plans=d.rows('SELECT p.*,CASE WHEN q.plan IS NULL THEN 0 ELSE 1 END AS has_publication FROM plans p LEFT JOIN published_plans q ON q.plan=p.id'),lessons=d.rows('SELECT * FROM lessons'))
 
 def unique(d,table,col,value,key):
-    message={('cycles','name'):'Ya existe un ciclo con ese nombre.',('cycles','code'):'Ya existe un ciclo con ese código.',('modules','code'):'Ya existe un módulo con ese código.',('users','email'):'Este correo ya está registrado.',('users','dni'):'Este DNI ya está registrado.'}.get((table,col),'Ya existe un registro con ese valor.')
+    message={('cycles','name'):'Ya existe un ciclo con ese nombre.',('cycles','code'):'Ya existe un ciclo con ese código.',('modules','code'):'Ya existe un módulo con ese código.',('users','email'):'Este correo ya está registrado.',('users','dni'):'Este DNI ya está registrado.',('teachers','dni'):'Ya existe un profesor con ese DNI.',('teachers','name'):'Ya existe un profesor con ese nombre completo.',('teachers','email'):'Ya existe un profesor con ese correo.',('rooms','name'):'Ya existe un aula con ese nombre.'}.get((table,col),'Ya existe un registro con ese valor.')
     check(not d.one(f'SELECT id FROM {table} WHERE lower({col})=lower(?) AND id<>?',(value,key or 0)),message)
 
 def add_group(d, v):
@@ -226,7 +230,6 @@ def save(d,kind,v):
         values.update(surname=' '.join(filter(None,[first,second.strip()])),first_surname=first,
                       second_surname=second.strip(),email=email,dni=dni,cohort=home['id'],repeating=home['repeating'])
         if not key:
-            check(type(v.get('notify',True)) is bool,'Notificación no válida.')
             temporary=temporary_password()
             values.update(password=password(temporary),role='student',first_access=1)
     new=not key
@@ -263,9 +266,9 @@ def save(d,kind,v):
                 temporary=temporary_password()
                 d.run('UPDATE users SET password=?,first_access=1 WHERE id=?',(password(temporary),key))
                 d.run('DELETE FROM sessions WHERE uid=?',(key,))
-            if not new or v.get('notify',True):
-                reset_link(d,dict(id=key,email=values['email']),True,temporary=temporary)
-                notified=True
+            # New accounts are always notified: the temporary password is only sent by email.
+            reset_link(d,dict(id=key,email=values['email']),True,temporary=temporary)
+            notified=True
     else:
         if kind=='cycles':
             duration=d.one('SELECT duration_years FROM cycles WHERE id=?',(key,))['duration_years']

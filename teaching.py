@@ -1,4 +1,4 @@
-from security import check,reset_link,temporary_password
+from security import Problem,check,reset_link,temporary_password
 from db import password
 import re,secrets
 
@@ -52,7 +52,7 @@ def save_teacher(d,v):
 
 def transfer_teacher(d,v):
     """Change the exclusive owner without changing either timetable's geometry."""
-    from scheduling import number,sessions,publication_rows,interval
+    from scheduling import number,sessions,publication_rows,interval,clock,conflict_group_label,DAYS
     mid=number(v,'module',1,10**9)
     target=number(v,'teacher',1,10**9)
     expected=number(v,'from_teacher',1,10**9) if v.get('from_teacher') is not None else None
@@ -75,7 +75,9 @@ def transfer_teacher(d,v):
                 if l['module']!=mid and other['module']!=mid:continue
                 if l['day']!=other['day']:continue
                 a,b=interval(l,l['slot'],l['day']);c,e=interval(other,other['slot'],other['day'])
-                check(not (a<e and c<b),f'El nuevo profesor tiene sesiones coincidentes en el horario {label}. No se ha modificado ninguna asignación ni sesión.')
+                if a<e and c<b:
+                    busy=other if l['module']==mid else l
+                    raise Problem(f"El nuevo profesor ya imparte {busy['code']} a {conflict_group_label(d,busy['cohort'])} el {DAYS[l['day']]} de {clock(max(a,c))} a {clock(min(b,e))} (horario {label}). No se ha modificado ninguna asignación ni sesión.")
     return {'id':mid}
 
 def reset_student(d,v):

@@ -17,8 +17,9 @@ class V31(unittest.TestCase):
             self.assertNotEqual(temp,new)
             self.assertEqual(pupil.call('state',status=200)['stage'],'guest')
             self.assertEqual(Client(f).call('login',dict(email=payload['email'],password=new))['stage'],'first')
-            admin.call('students',{**payload,'email':'silent@centro.test','dni':'00000002W','notify':False})
-            self.assertEqual(len(f.smtp.messages),2)
+            # The old opt-out is ignored: a new account is always notified.
+            self.assertTrue(admin.call('students',{**payload,'email':'silent@centro.test','dni':'00000002W','notify':False})['notified'])
+            self.assertEqual(len(f.smtp.messages),3)
     def test_move_atomic_block(self):
         with Fixture() as f:
             admin=Client(f);admin.login()

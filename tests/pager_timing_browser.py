@@ -41,6 +41,7 @@ def run():
             page.set_viewport_size({'width':width,'height':900})
             for name in ('Alumnos','Ciclos formativos','Módulos'):
                 nav.locator('[data-page='+{'Alumnos':'students','Ciclos formativos':'cycles','Módulos':'modules'}[name]+']').click()
+                page.locator('[data-action=cards]:visible').click()
                 q=page.locator('#query')
                 if name!='Ciclos formativos':
                     assert pager.locator('[data-action=all]').count()==1

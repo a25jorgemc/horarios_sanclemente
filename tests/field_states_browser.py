@@ -143,7 +143,7 @@ def run():
             dialog.get_by_role('button',name='Entendido').click()
         # Regression: pagination and module badges match the reference geometry.
         page.locator('#query').fill('')
-        page.locator('[data-action=table]:visible').click()
+        page.locator('[data-action=cards]:visible').click()
         pager=page.locator('.pager')
         assert pager.locator('[data-action=page][aria-current=page]').inner_text()=='1'
         assert not pager.locator('[data-action=prev]').count()
@@ -156,6 +156,7 @@ def run():
         pager.locator('[data-action=all]').click();assert not pager.locator('[data-action=page]').count()
         assert 'Ver por páginas' in pager.inner_text()
         pager.locator('[data-action=all]').click()
+        page.locator('[data-action=table]:visible').click()
         badge=page.locator('.table-cycle-line .cycle-abbr').first
         offsets=badge.evaluate("el=>{const r=el.getBoundingClientRect(),t=document.createRange();t.selectNodeContents(el);const b=t.getBoundingClientRect();return [Math.abs(r.x+r.width/2-b.x-b.width/2),Math.abs(r.y+r.height/2-b.y-b.height/2)]}")
         assert max(offsets)<2,offsets

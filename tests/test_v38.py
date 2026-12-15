@@ -10,7 +10,7 @@ class V38(unittest.TestCase):
     def test_validate_personal_names_on_create_and_edit(self):
         with Fixture() as f:
             admin=Client(f);admin.login()
-            student=dict(name='Ana María',first_surname='Vidal',email='v38@centro.test',dni='00000001R',memberships=[dict(cohort=1,repeating=False)],enrollments=[],notify=False)
+            student=dict(name='Ana María',first_surname='Vidal',email='v38@centro.test',dni='00000001R',memberships=[dict(cohort=1,repeating=False)],enrollments=[])
             teacher=dict(name='Xoán-Luís',first_surname='Pérez',dni='00000002W',modules=[])
             for path,payload in [('students',student),('teachers',teacher)]:
                 for invalid in ['123 <b>x</b>','Ana3','---','<script>','-Ana']:
@@ -19,7 +19,8 @@ class V38(unittest.TestCase):
                 result=admin.call(path,payload);key=result['id']
                 admin.call(path,{**payload,'id':key,'name':'42'},422)
                 admin.call(path,{**payload,'id':key,'name':"María-José O’Neil"})
-            self.assertFalse(f.smtp.messages)
+            # Only the valid registration sends the credentials.
+            self.assertEqual(len(f.smtp.messages),1)
     def test_existing_demo_repair_and_pdf(self):
         with Fixture() as f:
             with patch.dict(os.environ,{'DEMO_DATA':'1'}):

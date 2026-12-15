@@ -1,10 +1,16 @@
 import json
 from security import check, Problem
 
-def number(v,key,lo,hi):
+DAYS=('lunes','martes','miércoles','jueves','viernes')
+CHOICES={'module':'un módulo','teacher':'un profesor','room':'un aula','day':'un día','cohort':'un grupo','cycle':'un ciclo','plan':'un horario','year':'un curso','from_teacher':'el profesor actual','break':'un recreo','slot':'una franja','after_slot':'una posición para el recreo','after_slot2':'una posición para el segundo recreo','id':'un registro'}
+QUANTITIES={'weekly':'Las sesiones semanales deben ser un número','duration_years':'La duración del ciclo debe ser un número de cursos','start':'La hora de inicio debe ser un minuto del día','duration':'La duración de la franja debe ser un número de minutos','pause':'La duración del recreo debe ser un número de minutos','pause2':'La duración del segundo recreo debe ser un número de minutos','slots':'Las franjas al día deben ser un número','time':'La hora del recreo debe ser un minuto del día'}
+
+def number(v,key,lo,hi,label=None):
+    """Validate an integer and name the affected field in the error."""
+    problem=f'Selecciona {CHOICES[key]} de la lista.' if key in CHOICES and not label else f"{label or QUANTITIES.get(key,'El valor debe ser un número')} entre {lo} y {hi}."
     try: result=int(v[key])
-    except (KeyError,ValueError,TypeError): raise Problem('Valor numérico no válido.')
-    check(lo<=result<=hi,'Valor fuera del intervalo permitido.')
+    except (KeyError,ValueError,TypeError): raise Problem(problem)
+    check(lo<=result<=hi,problem)
     return result
 
 def day_overrides(p, key):
@@ -221,11 +227,19 @@ def plan_action(d,action,v):
             check(vals['start']+vals['duration']*vals['slots']+sum(n for _,n in rests)<=1440,'Las franjas superan los límites del día.')
         if old:
             d.run('UPDATE plans SET start=?,duration=?,pause=?,slots=?,after_slot=?,pause2=?,after_slot2=?,pause_days=?,pause2_days=?,pause_positions=?,pause2_positions=?,extra_recesses=?,published=0 WHERE id=?',(*vals.values(),old['id']))
-            for l in d.rows('SELECT * FROM lessons WHERE plan=?',(old['id'],)):
+            new={**old,**vals}
+            for l in d.rows('SELECT * FROM lessons WHERE plan=? ORDER BY day,slot',(old['id'],)):
                 check(l['slot']<vals['slots'],'Hay sesiones fuera del nuevo horario.')
+                # Sessions that keep their time cannot cause a new conflict. Editing the
+                # recess of one day must not be blocked by the other days.
+                a,b=interval(new,l['slot'],l['day'])
+                if (a,b)==interval(old,l['slot'],l['day']): continue
                 # Timing changes preserve student overlap information without asking for confirmation.
-                err,_=conflicts(d,{**old,**vals},l['module'],l['day'],l['room'],[l['slot']],[l['id']],warn_students=False,teacher=l.get('teacher'))
-                check(not err,err)
+                err,_=conflicts(d,new,l['module'],l['day'],l['room'],[l['slot']],[l['id']],warn_students=False,teacher=l.get('teacher'),detail=True)
+                if err:
+                    module=d.one('SELECT code FROM modules WHERE id=?',(l['module'],))['code']
+                    room=d.one('SELECT name FROM rooms WHERE id=?',(l['room'],))['name']
+                    raise Problem(f"No se ha guardado el cambio: el {DAYS[l['day']]}, la sesión de {module} ({room}) pasaría a ser de {clock(a)} a {clock(b)}. {err} Elige otra duración u otra hora, o mueve antes esa sesión.")
         else: d.insert('plans',dict(cohort=cohort,**vals))
         return {}
     if action in ('suggest','lesson') and not v.get('plan'):
@@ -277,7 +291,7 @@ def plan_action(d,action,v):
         else:
             pos=number(v,'after_slot',0,p['slots'])
             rest['positions'][str(day)]=pos
-            if action=='editBreakDay': rest['days'][str(day)]=number(v,'duration',5,60)
+            if action=='editBreakDay': rest['days'][str(day)]=number(v,'duration',5,60,'La duración del recreo debe ser un número de minutos')
         plan_action(d,'settings',pack_recesses(p,records))
         return {'after_slot' if which==1 else 'after_slot2' if which==2 else 'position':rest['positions'][str(day)],'day':day}
     if action=='moveBreakAll':
@@ -357,7 +371,7 @@ def plan_action(d,action,v):
         slots=sorted(set(v.get('slots',[])))
         check(slots and all(type(k)==int and 0<=k<p['slots'] for k in slots),'Selecciona al menos una franja válida.')
         check(len(slots)<=remaining,'El módulo no puede superar sus sesiones semanales ('+str(module['weekly'])+').')
-        err,w=conflicts(d,p,m,day,room,slots,[current],teacher=teacher)
+        err,w=conflicts(d,p,m,day,room,slots,[current],teacher=teacher,detail=True)
         check(not err,err)
         if w and v.get('accept') is not True: return dict(warning=' '.join(w))
         if not p['id']:

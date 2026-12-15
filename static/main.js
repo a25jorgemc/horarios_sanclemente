@@ -2,6 +2,7 @@ import {initialSkeleton,beginButtonLoading} from './loading.js'
 import "./select-menu.js"
 import {$,$$,h,button,input,ctx,modal,close,api,error,syncDialog,syncFields,names,formData,stateIcon} from './ui.js'
 import {catalogPage,catalogClick,filterEvent,resetList,colorEvent,homeChange,dismissLinked} from './catalog.js'
+import {mountTable} from './tables.js'
 import {plansPage,studentPage,planChange,plannerClick,dragStart,showGroup,dismissLessonMenu} from './planner.js'
 let screen='login',sending=false,recoveryDone=false,authResult='',accessTimer=null
 let token=new URLSearchParams(location.search).get('reset')
@@ -54,7 +55,10 @@ function render(){
  const body=ctx.page==='profile'?profilePage(u,admin):admin?(ctx.page==='plans'?plansPage():catalogPage()):studentPage()
  $('#root').innerHTML='<div class="shell"><header class="top">'+logo+'<div class="identity"><span class="eyebrow mb-0">'+(admin?'Administración':'Alumnado')+'</span>'+(admin?'Gestión académica':'Área personal')+'</div>'+xunta+accountMenu(u,admin)+'</header><nav class="panel navbox" aria-label="Navegación principal">'+pages.map(nav).join('')+'</nav><div class="feedback"></div>'+body+'</div>'
  $$('[data-action=linked]').forEach(el=>el.setAttribute('aria-expanded','false'))
+ mountTable()
 }
+// A correction makes the previous form error obsolete.
+function clearDialogError(el){if(el.closest('#dialog'))$('#dialog .feedback')?.classList.add('cleared')}
 function navigate(page){dismissLinked();close();ctx.page=page;resetList();render();window.scrollTo(0,0)}
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-action]');if(!el||el.disabled||sending||e.target.closest('.overlap-trigger'))return
@@ -84,12 +88,12 @@ document.addEventListener('input',e=>{
  if(el.matches('.form-control'))el.classList.add('touched')
  syncFields(f);f.querySelector('[type=submit]').disabled=sending||!f.checkValidity()}
  colorEvent(el)
- if(el.closest('#dialog'))syncDialog()
+ if(el.closest('#dialog')){clearDialogError(el);syncDialog()}
 })
 document.addEventListener('change',async e=>{
  const el=e.target
  homeChange(el)
- if(el.closest('#dialog'))syncDialog()
+ if(el.closest('#dialog')){clearDialogError(el);syncDialog()}
  if(el.id==='show'){$$('[name=password],[name=confirm]').forEach(i=>i.type=el.checked?'text':'password');return}
  if(['sort','filter','page-size'].includes(el.id)){filterEvent(el,render);return}
  if(ctx.state.stage==='ready')try{await planChange(el,render)}catch(err){render();error(err.message)}
@@ -109,6 +113,8 @@ document.addEventListener('submit',async e=>{
  else if(/segundo apellido|déjalo vacío/i.test(msg))field=f.elements.second_surname
  else if(/apellidos|primer apellido|apellido válido/i.test(msg))field=f.elements.first_surname
  else if(/correo/i.test(msg)&&f.id!=='auth')field=f.elements.email
+ else if(/nombre del grupo/i.test(msg)&&f.elements.initial_group)field=f.elements.initial_group
+ else if(/nombre del turno/i.test(msg)&&f.elements.initial_turn)field=f.elements.initial_turn
  else if(/nombre|módulo ya existe/i.test(msg)&&f.elements.name)field=f.elements.name
  else if(/código/i.test(msg)&&f.elements.code)field=f.elements.code
  else if(/contraseña distinta/i.test(msg))field=f.elements.password

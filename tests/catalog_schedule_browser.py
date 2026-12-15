@@ -73,15 +73,15 @@ def run():
         page.set_viewport_size({'width':1440,'height':1000})
         page.get_by_role('button',name='Añadir sesión',exact=False).first.click();dialog.get_by_role('heading',name='Añadir sesión').wait_for()
         assert abs(dialog.bounding_box()['width']-688)<2
-        assert dialog.locator('#f-day').bounding_box()['y']==dialog.locator('#f-slot').bounding_box()['y']
-        assert not dialog.locator('input[name=slots]').count()
+        assert dialog.locator('#f-day').bounding_box()['y']==dialog.locator('.slot-details summary').bounding_box()['y']
+        assert dialog.locator('input[name=slots]').count()==6
         assert not dialog.get_by_role('button',name='Guardar sesión').is_enabled()
         if os.getenv('V6_SCREENSHOTS'):
             page.screenshot(path='/tmp/horarios-v6-session.png');print('Session bounds',dialog.bounding_box(),flush=True)
         dialog.locator('#f-module').click();menu=dialog.locator('#select-options');assert menu.is_visible();assert menu.locator('button:disabled').count()>0
         menu.locator('button:enabled').first.click();dialog.locator('#f-day').select_option('4')
-        dialog.locator('#f-slot').click();assert menu.is_visible();assert menu.locator('.option-status').count()==6;assert menu.locator('button:disabled').count()>0
-        menu.locator('button:enabled').last.click()
+        dialog.locator('.slot-details summary').click();assert dialog.locator('.slot-details .option-status').count()==6;assert dialog.locator('input[name=slots]:disabled').count()>0
+        dialog.locator('input[name=slots]:enabled').last.check()
         dialog.locator('#f-room').click();assert menu.is_visible();assert menu.locator('.option-status.ok').count()>0;menu.get_by_role('button',name='＋ Añadir aula',exact=True).click();dialog.locator('#new-room-name').fill('Aula 3.1');
         if os.getenv('V10_SCREENSHOTS'):page.screenshot(path='/tmp/horarios-v10-room.png')
         dialog.locator('[data-action=addRoom]').click();dialog.locator('.room-create-panel').wait_for(state='hidden');assert dialog.locator('#f-room option:checked').inner_text()=='Aula 3.1'

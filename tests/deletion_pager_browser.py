@@ -33,6 +33,7 @@ def main():
             nav.get_by_role('button',name=name,exact=True).click()
             for width in (1440,390):
                 page.set_viewport_size({'width':width,'height':900})
+                page.locator('[data-action=cards]:visible').click()
                 ell=pager.locator('.pager-ellipsis').first;assert ell.evaluate('e=>getComputedStyle(e).cursor')=='text';ell.click();field=pager.locator('.pager-jump');assert field.evaluate('e=>e===document.activeElement');field.fill(str(max_page+1));field.press('Enter');assert pager.locator('[aria-current=page]').inner_text()=='1';assert not field.count()
                 ell.click();field.fill('3');field.press('Enter');assert pager.locator('[aria-current=page]').inner_text()=='3'
                 pager.locator('[data-number="1"]').click();ell.click();field.fill('2');field.press('Escape');assert pager.locator('[aria-current=page]').inner_text()=='1'

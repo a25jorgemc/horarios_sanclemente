@@ -27,7 +27,7 @@ def main():
             path=Path(os.environ['SHOT_DIR']);path.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(path/'tooltip.png'))
         trigger.click();expect(page.locator('.context-toggle')).to_contain_text('turno y la modalidad');page.locator('.help-close').click()
         nav=lambda k:page.locator('nav [data-page='+k+']').click()
-        nav('modules');field=page.locator('#page-size');rows=page.locator('.tablebox tbody tr');total=len(data['modules'])
+        nav('modules');page.locator('[data-action=cards]:visible').click();field=page.locator('#page-size');rows=page.locator('.catalog .record');total=len(data['modules'])
         assert field.get_attribute('type')=='number';expect(field).to_have_value('6')
         def set_value(value):
             field.fill(str(value));field.press('Enter')

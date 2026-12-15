@@ -60,7 +60,6 @@ const messages={
  'Nombre del turno':'Nombre del turno de asistencia, por ejemplo, Noche.',
  'Nombre del archivo':'Nombre con el que se descargará el PDF.',
  'Acciones':'Operaciones disponibles para este registro, como editar o eliminar.',
- 'Notificar el alta':'Envía al alumno un correo con sus credenciales temporales.',
  'HEX':'Código de color hexadecimal de seis dígitos.',
  'R':'Intensidad del rojo, entre 0 y 255.','G':'Intensidad del verde, entre 0 y 255.','B':'Intensidad del azul, entre 0 y 255.'
 };
@@ -126,8 +125,7 @@ const details={
  'HEX':'Seis dígitos hexadecimales precedidos de #. Solo cambia el color; en el horario personal se evita asignar el mismo color a dos módulos matriculados.',
  'R':'Componente rojo del color RGB, entre 0 y 255. Se combina con verde y azul para generar el código HEX.',
  'G':'Componente verde del color RGB, entre 0 y 255. Se combina con rojo y azul para generar el código HEX.',
- 'B':'Componente azul del color RGB, entre 0 y 255. Se combina con rojo y verde para generar el código HEX.',
- 'Notificar el alta':'El correo incluye el usuario, una contraseña temporal generada para el alumno y el enlace al sistema. La contraseña debe cambiarse en el primer acceso. Si no notificas ahora, podrás enviar nuevas credenciales mediante Restablecer contraseña.'
+ 'B':'Componente azul del color RGB, entre 0 y 255. Se combina con rojo y verde para generar el código HEX.'
 };
 const long=new Set(['DNI','Correo electrónico','Contraseña','Nueva contraseña','Ciclos formativos','Módulos matriculados','Módulos pendientes de 1º','Módulos pendientes','Módulos que imparte','Módulos asociados','Código','Profesor']);
 export function help(title,message,kind){const key=title.replace(/\s*\*$/,'').replace(/ \(opcional\)$/,'').trim();const text=message||messages[key];if(!text)return '';return '<button type="button" class="help-trigger" data-help="'+escapeHTML(text)+'" data-help-detail="'+escapeHTML(details[key]||text)+'" data-help-title="'+escapeHTML(key)+'" data-help-kind="'+(kind||(long.has(key)?'toggle':'tip'))+'" aria-label="Información: '+escapeHTML(key)+'" aria-expanded="false"><svg class="help-glyph" aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.25"/><path d="M7.5 7.5a2.5 2.5 0 1 1 3.75 2.165C10.4 10.15 10 10.7 10 11.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="10" cy="14.2" r=".8" fill="currentColor"/></svg></button>'}

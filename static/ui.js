@@ -13,20 +13,22 @@ export const ctx={page:'',state:{},modal:null}
 export const data=()=>ctx.state.data
 export const get=(kind,id)=>data()[kind].find(x=>x.id===Number(id))||{}
 // Inline feedback is reserved for timetable operations. No bottom-right toasts.
-export function inlineFeedback(msg){const n=$('.break-feedback')||$('.page-feedback');if(!n)return resultBox('Operación completada',msg);n.innerHTML='<span>'+h(msg)+'</span><span class="inline-status" aria-hidden="true">'+stateIcon(false)+'</span>';n.hidden=false}
+export function inlineFeedback(msg){const n=$('.break-feedback')||$('.page-feedback');if(!n)return resultBox('Operación completada',msg);n.classList.remove('invalid');n.innerHTML='<span>'+h(msg)+'</span><span class="inline-status" aria-hidden="true">'+stateIcon(false)+'</span>';n.hidden=false}
 const modalLabels={'Crear profesor':'Nuevo profesor','Editar profesor':'Editar profesor','Configurar recreos':'Horario semanal','Crear alumno':'Nuevo alumno','Crear módulo':'Nuevo módulo','Crear ciclo formativo':'Nuevo ciclo','Editar ciclo formativo':'Modificar ciclo','Editar alumno':'Editar alumno','Editar módulo':'Modificar módulo','Añadir sesión':'Nueva sesión','Editar sesión':'Modificar sesión','Exportar horario a PDF':'Exportar'}
 export const passwordRequirements='La contraseña no cumple los requisitos de seguridad. Consulta la ayuda del campo.'
-const fieldMessages={name:'Introduce el nombre.',code:'Introduce el código.',description:'Añade una descripción.',duration_years:'Selecciona la duración.',category:'Selecciona una categoría.',weekly:'Introduce un número válido de sesiones semanales.',teacher:'Indica el profesor asignado.',teacher_name:'Indica el profesor asignado.',year:'Selecciona un curso.',dni:'Introduce un DNI válido.',email:'Introduce un correo electrónico válido.',first_surname:'Introduce un apellido válido.',second_surname:'Introduce un apellido válido o déjalo vacío.',homecycle:'Selecciona un ciclo.',homeyear:'Selecciona un curso.',cohort:'Selecciona un grupo.',password:'Introduce tu contraseña.',confirm:'Las contraseñas no coinciden.',module:'Selecciona el módulo de la sesión.',day:'Selecciona un día.',slot:'Selecciona una franja.',room:'Selecciona un aula.',filename:'Introduce el nombre del archivo.',start:'Introduce una hora válida.',duration:'Introduce una duración válida.',slots:'Introduce un número válido de franjas.',pause:'Introduce una duración válida del recreo.',after_slot:'Selecciona una franja válida.'}
+const fieldMessages={name:'Introduce el nombre.',code:'Introduce el código.',description:'Añade una descripción.',duration_years:'Selecciona la duración.',category:'Selecciona una categoría.',weekly:'Introduce un número válido de sesiones semanales.',teacher:'Selecciona un profesor.',teacher_name:'Indica el profesor asignado.',year:'Selecciona un curso.',dni:'Introduce un DNI válido.',email:'Introduce un correo electrónico válido.',first_surname:'Introduce un apellido válido.',second_surname:'Introduce un apellido válido o déjalo vacío.',homecycle:'Selecciona un ciclo.',homeyear:'Selecciona un curso.',cohort:'Selecciona un grupo.',password:'Introduce tu contraseña.',confirm:'Las contraseñas no coinciden.',module:'Selecciona el módulo de la sesión.',day:'Selecciona un día.',slot:'Selecciona una franja.',room:'Selecciona un aula.',filename:'Introduce el nombre del archivo.',start:'Introduce una hora válida.',duration:'Introduce una duración válida.',slots:'Introduce un número válido de franjas.',pause:'Introduce una duración válida del recreo.',after_slot:'Selecciona una franja válida.'}
 function validationMessage(el,form){
  const value=el.value.trim(),auth=form.id==='auth',name=el.name
  if(el.dataset.serverError)return el.dataset.serverError
- if(name==='email')return auth?(value?'Introduce un correo electrónico válido.':'Introduce tu correo electrónico.'):'Introduce un correo válido.'
+ if(name==='email')return auth?(value?'Introduce un correo electrónico válido.':'Introduce tu correo electrónico.'):value?'El correo debe tener el formato nombre@dominio.es.':'Introduce el correo electrónico.'
  if(name==='password')return form.elements.confirm?passwordRequirements:'Introduce tu contraseña.'
  if(name==='confirm')return value?'Las contraseñas no coinciden.':'Repite la contraseña.'
- if(name==='dni')return !value?'Introduce el DNI.':!/^\d{8}[A-Z]$/i.test(value)?'El DNI debe contener 8 cifras y una letra.':'El DNI no es válido.'
+ if(name==='dni')return !value?'Introduce el DNI.':!/^\d{8}[A-Z]$/i.test(value)?'El DNI debe contener 8 cifras y una letra.':'La letra no corresponde al número del DNI.'
  if(name==='first_surname'&&!value)return 'Introduce el primer apellido.'
- if(['initial_group','initial_turn'].includes(name))return name==='initial_group'?'Introduce un nombre de grupo independiente.':'Introduce un nombre de turno independiente.'
- if(name==='name'&&value&&form.querySelector('[name=first_surname]'))return 'Introduce un nombre válido.'
+ if(['first_surname','second_surname'].includes(name))return 'El apellido solo admite letras, espacios, guiones y apóstrofos.'
+ if(name==='weekly')return value?'Las sesiones semanales deben ser un número entero entre 1 y 40.':'Introduce las sesiones semanales.'
+ if(['initial_group','initial_turn'].includes(name))return !value?(name==='initial_group'?'Introduce el nombre del grupo.':'Introduce el nombre del turno.'):name==='initial_group'?'Escribe solo el nombre del grupo, por ejemplo, A.':'Escribe solo el nombre del turno, por ejemplo, Mañana.'
+ if(name==='name'&&value&&form.querySelector('[name=first_surname]'))return 'El nombre solo admite letras, espacios, guiones y apóstrofos.'
  if(name==='name')return form.querySelector('.cycle-form')?'Introduce el nombre del ciclo.':form.querySelector('.module-form')?'Introduce el nombre del módulo.':fieldMessages.name
  return fieldMessages[name]||'Revisa este campo.'
 }
@@ -93,10 +95,13 @@ export function resultBox(title,description,kind='',eyebrow=''){
 const errorBanners={
  'Ya existe un ciclo con ese nombre.':['Ciclo ya existente','Ya existe un ciclo con ese nombre. Revisa los datos.'],
  'Este módulo ya existe en el ciclo seleccionado.':['Módulo ya registrado','Ya existe un módulo con este nombre en ese ciclo.'],
+ 'Ya existe un profesor con ese DNI.':['DNI ya registrado','Ya existe un profesor con este DNI.'],
  'Este DNI ya está registrado.':['DNI ya registrado','Ya existe un alumno con este DNI.'],
  'Este correo ya está registrado.':['Alumno ya registrado','Ya existe un alumno con ese correo electrónico.']
 }
-export function error(msg){const area=$('#dialog[open] .feedback')||$('.feedback');if(area){const banner=errorBanners[msg];area.innerHTML='<div class="msg error" role="alert"><div>'+(banner?'<strong>'+h(banner[0])+'</strong><small>'+h(banner[1])+'</small>':'<span>'+h(msg)+'</span>')+'</div><span class="error-icon" aria-hidden="true">'+stateIcon(true)+'</span></div>';area.classList.remove('cleared');}else {const d=$('#dialog');modal('No se pudo completar la operación','<div class="msg error" role="alert">'+h(msg)+'</div><div class="actions">'+button('Entendido','close','btn-primary')+'</div>');}}
+// Timetable errors appear next to the grid: the page banner may be scrolled out of view.
+function plannerError(msg){const n=$('.break-feedback');if(!n||$('#dialog').open)return false;n.innerHTML='<span role="alert">'+h(msg)+'</span><span class="inline-status" aria-hidden="true">'+stateIcon(true)+'</span>';n.classList.add('invalid');n.hidden=false;n.scrollIntoView({block:'center',behavior:'smooth'});return true}
+export function error(msg){if(plannerError(msg))return;const area=$('#dialog[open] .feedback')||$('.feedback');if(area){const banner=errorBanners[msg];area.innerHTML='<div class="msg error" role="alert"><div>'+(banner?'<strong>'+h(banner[0])+'</strong><small>'+h(banner[1])+'</small>':'<span>'+h(msg)+'</span>')+'</div><span class="error-icon" aria-hidden="true">'+stateIcon(true)+'</span></div>';area.classList.remove('cleared');}else {const d=$('#dialog');modal('No se pudo completar la operación','<div class="msg error" role="alert">'+h(msg)+'</div><div class="actions">'+button('Entendido','close','btn-primary')+'</div>');}}
 export async function api(action,payload){
  const started=performance.now(),finish=beginLoading(action,{initial:!ctx.state.stage&&action==='state'}),finishButton=payload===undefined?()=>{}:loadingTrigger();
  try{

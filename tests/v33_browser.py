@@ -21,8 +21,8 @@ def main():
         page.locator('#dialog header [data-action=close]').click()
         nav=lambda k:page.locator('nav [data-page='+k+']').click()
         nav('modules');table=page.locator('.tablebox tbody')
-        expect(page.locator('#page-size')).to_have_value('6')
-        page.locator('#page-size').fill('12');page.locator('#page-size').press('Enter');expect(page.locator('#page-size')).to_have_value('12')
+        length=page.locator('.dt-length select');expect(length).to_have_value('6')
+        length.select_option('10');expect(length).to_have_value('10')
         assert table.locator('tr').count()>=6
         for k in ('cycles','teachers','modules'):
             nav(k)
@@ -31,7 +31,7 @@ def main():
             for a in page.locator('.tablebox .associated').all():
                 assert a.locator('.linked-chip').count()==1
                 assert a.locator('.linked-more').count()<=1
-        expect(page.locator('#page-size')).to_have_value('12')
+        expect(length).to_have_value('10')
         nav('plans');axis=page.locator('.slot-axis');expect(axis.first).to_contain_text('08:45');expect(axis.first).to_contain_text('09:35')
         assert axis.first.locator('b').text_content()=='08:45';assert axis.first.locator('span').text_content()=='09:35'
         page.set_viewport_size({'width':390,'height':844});nav('students')
